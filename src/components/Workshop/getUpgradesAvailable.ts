@@ -14,8 +14,8 @@ interface GetUpgradesAvailableArgs {
 export function getUpgradesAvailable({
   learnedForgeRecipes,
   toolLevels,
-}: GetUpgradesAvailableArgs): farmhand.upgradesMetadatum[] {
-  let upgradesAvailable: farmhand.upgradesMetadatum[] = []
+}: GetUpgradesAvailableArgs): farmhand.forgeableUpgrade[] {
+  let upgradesAvailable: farmhand.forgeableUpgrade[] = []
 
   const typedToolUpgrades = toolUpgrades
 

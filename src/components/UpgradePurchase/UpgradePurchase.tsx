@@ -17,11 +17,11 @@ import FarmhandContext from '../Farmhand/Farmhand.context.js'
 import { INFINITE_STORAGE_LIMIT } from '../../constants.js'
 
 interface UpgradePurchaseProps {
-  handleUpgradeTool: (upgrade: any) => void
+  handleUpgradeTool: (upgrade: farmhand.forgeableUpgrade) => void
   inventory: farmhand.state['inventory']
   inventoryLimit: number
   playerInventoryQuantities: Record<string, number>
-  upgrade: any
+  upgrade: farmhand.forgeableUpgrade
 }
 
 export function UpgradePurchase({
@@ -85,7 +85,9 @@ export function UpgradePurchase({
 }
 
 export default function Consumer(
-  props: Partial<Parameters<typeof UpgradePurchase>[0]> & { upgrade: any }
+  props: Partial<Parameters<typeof UpgradePurchase>[0]> & {
+    upgrade: farmhand.forgeableUpgrade
+  }
 ) {
   return (
     <FarmhandContext.Consumer>
