@@ -19,7 +19,7 @@ export function DayAndProgressContainer({
 }: {
   dayCount: number
   experience: number
-  itemsSold: Record<string, number>
+  itemsSold: Partial<Record<string, number>>
 }) {
   const currentLevel = levelAchieved(experience)
 
@@ -66,13 +66,7 @@ export default function Consumer(
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <DayAndProgressContainer
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof DayAndProgressContainer>[0])}
-        />
+        <DayAndProgressContainer {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )

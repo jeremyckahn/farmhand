@@ -9,8 +9,8 @@ const PriceEventView = ({
   priceCrashes,
   priceSurges,
 }: {
-  priceCrashes: Record<string, farmhand.priceEvent>
-  priceSurges: Record<string, farmhand.priceEvent>
+  priceCrashes: Partial<Record<string, farmhand.priceEvent>>
+  priceSurges: Partial<Record<string, farmhand.priceEvent>>
 }) => (
   <div className="PriceEventView">
     <h3>Price Surges</h3>
@@ -51,13 +51,7 @@ export default function Consumer(
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <PriceEventView
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof PriceEventView>[0])}
-        />
+        <PriceEventView {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )
