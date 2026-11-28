@@ -21,7 +21,7 @@ import { RecyclingTabPanel } from './RecyclingTabPanel.js'
 import { WoodChipperTabPanel } from './WoodChipperTabPanel.js'
 
 interface WorkshopProps {
-  learnedRecipes: Record<string, boolean>
+  learnedRecipes: Partial<Record<string, boolean>>
   purchasedComposter?: number | null
   purchasedSmelter?: number | null
   purchasedWoodChipper?: number | null
@@ -120,13 +120,7 @@ export default function Consumer(
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <Workshop
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof Workshop>[0])}
-        />
+        <Workshop {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )
