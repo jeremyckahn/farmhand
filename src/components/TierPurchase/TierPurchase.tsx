@@ -10,18 +10,18 @@ import Typography from '@mui/material/Typography/index.js'
 
 import FarmhandContext from '../Farmhand/Farmhand.context.js'
 
-interface TierPurchaseProps {
+interface TierPurchaseProps<TTier extends { price: number }> {
   description?: string
   onBuyClick: (tier: number) => void
   maxedOutPlaceholder?: React.ReactNode
   money: number
   purchasedTier: number
-  renderTierLabel: (tier: any) => React.ReactNode
-  tiers: Map<number, { price: number; [key: string]: any }>
+  renderTierLabel: (tier: TTier) => React.ReactNode
+  tiers: Map<number, TTier>
   title: string
 }
 
-export function TierPurchase({
+export function TierPurchase<TTier extends { price: number }>({
   description,
   onBuyClick,
   maxedOutPlaceholder,
@@ -30,7 +30,7 @@ export function TierPurchase({
   renderTierLabel,
   tiers,
   title,
-}: TierPurchaseProps) {
+}: TierPurchaseProps<TTier>) {
   const [selectedTier, setSelectedTier] = useState<number | string>(
     purchasedTier
   )
@@ -129,19 +129,30 @@ export function TierPurchase({
   )
 }
 
-export default function Consumer(
-  props: Partial<Parameters<typeof TierPurchase>[0]> & {
+export default function Consumer<TTier extends { price: number }>(
+  props: Partial<
+    Omit<Parameters<typeof TierPurchase>[0], 'renderTierLabel' | 'tiers'>
+  > & {
     onBuyClick: (tier: number) => void
     purchasedTier: number
-    renderTierLabel: (tier: any) => React.ReactNode
-    tiers: Map<number, { price: number; [key: string]: any }>
+    renderTierLabel: (tier: TTier) => React.ReactNode
+    tiers: Map<number, TTier>
     title: string
   }
 ) {
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <TierPurchase {...gameState} {...handlers} {...props} />
+        <TierPurchase
+          {...gameState}
+          {...handlers}
+          {...props}
+          onBuyClick={props.onBuyClick}
+          purchasedTier={props.purchasedTier}
+          renderTierLabel={props.renderTierLabel}
+          tiers={props.tiers}
+          title={props.title}
+        />
       )}
     </FarmhandContext.Consumer>
   )
