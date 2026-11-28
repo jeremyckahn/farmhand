@@ -130,18 +130,18 @@ export function TierPurchase({
 }
 
 export default function Consumer(
-  props: Partial<Parameters<typeof TierPurchase>[0]>
+  props: Partial<Parameters<typeof TierPurchase>[0]> & {
+    onBuyClick: (tier: number) => void
+    purchasedTier: number
+    renderTierLabel: (tier: any) => React.ReactNode
+    tiers: Map<number, { price: number; [key: string]: any }>
+    title: string
+  }
 ) {
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <TierPurchase
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof TierPurchase>[0])}
-        />
+        <TierPurchase {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )

@@ -85,18 +85,12 @@ export function UpgradePurchase({
 }
 
 export default function Consumer(
-  props: Partial<Parameters<typeof UpgradePurchase>[0]>
+  props: Partial<Parameters<typeof UpgradePurchase>[0]> & { upgrade: any }
 ) {
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <UpgradePurchase
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof UpgradePurchase>[0])}
-        />
+        <UpgradePurchase {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )
