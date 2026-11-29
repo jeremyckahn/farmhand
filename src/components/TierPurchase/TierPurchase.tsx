@@ -143,16 +143,7 @@ export default function Consumer<TTier extends { price: number }>(
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <TierPurchase
-          {...gameState}
-          {...handlers}
-          {...props}
-          onBuyClick={props.onBuyClick}
-          purchasedTier={props.purchasedTier}
-          renderTierLabel={props.renderTierLabel}
-          tiers={props.tiers}
-          title={props.title}
-        />
+        <TierPurchase {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )
