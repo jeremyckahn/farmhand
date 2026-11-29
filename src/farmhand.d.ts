@@ -258,6 +258,13 @@ declare namespace farmhand {
     doesPriceFluctuate: boolean
   }
 
+  // A upgradesMetadatum entry for a forgeable (non-default) level: every
+  // non-default upgrade entry carries ingredients, so recipe-shaped utils
+  // and lists accept these without casts.
+  interface forgeableUpgrade extends upgradesMetadatum {
+    ingredients: Record<string, number>
+  }
+
   type upgradesMetadata = {
     [key in import('./enums.js').toolType]?: Record<
       import('./enums.js').toolLevel,

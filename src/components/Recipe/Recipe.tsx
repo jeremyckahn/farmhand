@@ -87,7 +87,7 @@ const Recipe = ({
           avatar: (
             <img
               {...{
-                src: craftedItems[id as keyof typeof craftedItems],
+                src: craftedItems[id],
                 alt: name,
               }}
             />
@@ -142,17 +142,13 @@ const Recipe = ({
 
 export { Recipe }
 
-export default function Consumer(props: Partial<Parameters<typeof Recipe>[0]>) {
+export default function Consumer(
+  props: Partial<Parameters<typeof Recipe>[0]> & { recipe: farmhand.recipe }
+) {
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <Recipe
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof Recipe>[0])}
-        />
+        <Recipe {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )

@@ -91,7 +91,7 @@ const OnlineControls = ({
   isOnline,
   room,
 }: {
-  activePlayers: number | null
+  activePlayers?: number | null
   handleActivePlayerButtonClick: () => void
   handleChatRoomOpenStateChange: (open: boolean) => void
   handleOnlineToggleChange: (checked: boolean) => void
@@ -265,7 +265,7 @@ export const Navigation = ({
   modalTitleId = `${currentDialogViewLowerCase}-modal-title`,
   modalContentId = `${currentDialogViewLowerCase}-modal-content`,
 }: {
-  activePlayers: number | null
+  activePlayers?: number | null
   blockInput: boolean
   currentDialogView: dialogView | null
   farmName: string
@@ -468,13 +468,7 @@ export default function Consumer(
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <Navigation
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof Navigation>[0])}
-        />
+        <Navigation {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )

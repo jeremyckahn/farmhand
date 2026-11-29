@@ -78,8 +78,8 @@ const formatCategoryName = (key: string) =>
 
 export interface InventoryProps {
   items: farmhand.item[]
-  title: string
-  columns: number
+  title?: string
+  columns?: number
   playerInventory?: ContextData['gameState']['playerInventory']
   shopInventory?: ContextData['gameState']['shopInventory']
   isPurchaseView?: boolean
@@ -212,18 +212,12 @@ const Inventory = ({
 }
 
 export default function Consumer(
-  props: Partial<Parameters<typeof Inventory>[0]>
+  props: Partial<Parameters<typeof Inventory>[0]> & { items: farmhand.item[] }
 ) {
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <Inventory
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof Inventory>[0])}
-        />
+        <Inventory {...gameState} {...handlers} {...props} />
       )}
     </FarmhandContext.Consumer>
   )

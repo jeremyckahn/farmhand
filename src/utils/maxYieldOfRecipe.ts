@@ -3,7 +3,7 @@ import { getInventoryQuantityMap } from './getInventoryQuantityMap.js'
 
 export const maxYieldOfRecipe = memoize(
   (
-    { ingredients }: farmhand.recipe,
+    { ingredients }: { ingredients: Record<string, number> },
     inventory: Array<{ id: string; quantity: number }>
   ) => {
     const inventoryQuantityMap = getInventoryQuantityMap(inventory)
