@@ -319,7 +319,7 @@ const smeltedItems = {
   'picker-pole-gold': pickerPoleGold,
 }
 
-export const craftedItems = {
+export const craftedItems: Record<string, string> = {
   'apple-pie': applePie,
   'banana-bread': bananaBread,
   'banana-cream-pie': bananaCreamPie,

@@ -87,7 +87,7 @@ const Recipe = ({
           avatar: (
             <img
               {...{
-                src: craftedItems[id as keyof typeof craftedItems],
+                src: craftedItems[id],
                 alt: name,
               }}
             />

@@ -57,7 +57,7 @@ export function UpgradePurchase({
     >
       <CardHeader
         {...{
-          avatar: <img {...{ src: (craftedItems as any)[id], alt: name }} />,
+          avatar: <img {...{ src: craftedItems[id], alt: name }} />,
           title: name,
           subheader: (
             <>
