@@ -1,4 +1,4 @@
-import { fieldMode, stageFocusType, toolType } from '../enums.js'
+import { fieldMode, stageFocusType, toolLevel, toolType } from '../enums.js'
 
 import {
   AXE_ALT_TEXT,
@@ -19,7 +19,20 @@ import {
 const { CHOP, CLEANUP, HARVEST, HARVEST_FRUIT, MINE, WATER } = fieldMode
 const { FIELD, FOREST } = stageFocusType
 
-const tools = {
+const tools: Record<
+  string,
+  {
+    alt: string
+    fieldKey: string
+    fieldMode: fieldMode
+    hiddenText: string
+    id: string
+    levelInfo: Partial<Record<toolLevel, string>>
+    order: number
+    screens: stageFocusType[]
+    type: toolType
+  }
+> = {
   wateringCan: {
     alt: WATERING_CAN_ALT_TEXT,
     fieldKey: 'shift+1',

@@ -167,11 +167,13 @@ export const PRICE_EVENT_CHANCE = 0.2
 export const PRICE_EVENT_STANDARD_DURATION_DECREASE = 1
 
 export const STAGE_TITLE_MAP = {
+  [stageFocusType.NONE]: 'None',
   [stageFocusType.HOME]: 'Home',
   [stageFocusType.FIELD]: 'Field',
   [stageFocusType.FOREST]: 'Forest',
   [stageFocusType.SHOP]: 'Shop',
   [stageFocusType.COW_PEN]: 'Cows',
+  [stageFocusType.INVENTORY]: 'Inventory',
   [stageFocusType.WORKSHOP]: 'Workshop',
   [stageFocusType.CELLAR]: 'Cellar',
   [stageFocusType.FARMHAND_SHUFFLE]: 'Farmhand Shuffle',

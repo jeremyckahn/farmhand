@@ -24,8 +24,7 @@ const getTools = memoize(
 
     for (let tool of Object.values(toolsData)) {
       if (toolLevels[tool.type] === toolLevel.UNAVAILABLE) continue
-      if (stageFocus && !(tool.screens as string[]).includes(stageFocus))
-        continue
+      if (stageFocus && !tool.screens.includes(stageFocus)) continue
 
       tools.push(tool)
     }
@@ -36,12 +35,12 @@ const getTools = memoize(
 
 const getToolImage = (tool: { level: toolLevel; id: string }) => {
   if (tool.level === toolLevel.DEFAULT) {
-    return (toolImages as any)[tool.id]
+    return toolImages[tool.id]
   }
 
   const id = `${tool.id}-${tool.level.toLowerCase()}`
 
-  return (craftedItems as any)[id]
+  return craftedItems[id]
 }
 
 interface ToolbeltProps {
