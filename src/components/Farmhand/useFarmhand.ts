@@ -210,8 +210,7 @@ export const useFarmhand = (props: FarmhandProps) => {
 
   const prevState = usePrevious(state)
 
-  const viewTitle =
-    STAGE_TITLE_MAP[state.stageFocus as keyof typeof STAGE_TITLE_MAP]
+  const viewTitle = STAGE_TITLE_MAP[state.stageFocus]
   const fieldToolInventory = FarmhandService.getFieldToolInventory(
     state.inventory
   )

@@ -32,7 +32,12 @@ const defaultProps = {
   isOnline: false,
   room: '',
   stageFocus: stageFocusType.FIELD,
-  viewList: ['HOME', 'FIELD', 'SHOP', 'WORKSHOP'],
+  viewList: [
+    stageFocusType.HOME,
+    stageFocusType.FIELD,
+    stageFocusType.SHOP,
+    stageFocusType.WORKSHOP,
+  ],
 }
 
 const renderWithContext = (props = {}, gameState = {}) => {
@@ -123,7 +128,13 @@ describe('Navigation', () => {
       const user = userEvent.setup()
       const propsWithCowPen = {
         ...defaultProps,
-        viewList: ['HOME', 'FIELD', 'SHOP', 'COW_PEN', 'WORKSHOP'],
+        viewList: [
+          stageFocusType.HOME,
+          stageFocusType.FIELD,
+          stageFocusType.SHOP,
+          stageFocusType.COW_PEN,
+          stageFocusType.WORKSHOP,
+        ],
       }
 
       renderWithContext(propsWithCowPen)
@@ -141,7 +152,13 @@ describe('Navigation', () => {
       const handleViewChange = vitest.fn()
       const propsWithCowPen = {
         ...defaultProps,
-        viewList: ['HOME', 'FIELD', 'SHOP', 'COW_PEN', 'WORKSHOP'],
+        viewList: [
+          stageFocusType.HOME,
+          stageFocusType.FIELD,
+          stageFocusType.SHOP,
+          stageFocusType.COW_PEN,
+          stageFocusType.WORKSHOP,
+        ],
         handleViewChange,
       }
 
@@ -183,7 +200,13 @@ describe('Navigation', () => {
       const user = userEvent.setup()
       const propsWithForest = {
         ...defaultProps,
-        viewList: ['HOME', 'FIELD', 'SHOP', 'FOREST', 'WORKSHOP'],
+        viewList: [
+          stageFocusType.HOME,
+          stageFocusType.FIELD,
+          stageFocusType.SHOP,
+          stageFocusType.FOREST,
+          stageFocusType.WORKSHOP,
+        ],
       }
 
       renderWithContext(propsWithForest)
@@ -215,7 +238,13 @@ describe('Navigation', () => {
       const user = userEvent.setup()
       const propsWithCellar = {
         ...defaultProps,
-        viewList: ['HOME', 'FIELD', 'SHOP', 'CELLAR', 'WORKSHOP'],
+        viewList: [
+          stageFocusType.HOME,
+          stageFocusType.FIELD,
+          stageFocusType.SHOP,
+          stageFocusType.CELLAR,
+          stageFocusType.WORKSHOP,
+        ],
       }
 
       renderWithContext(propsWithCellar)
@@ -248,7 +277,12 @@ describe('Navigation', () => {
     const handleViewChange = vi.fn()
     const allViewsProps = {
       ...defaultProps,
-      viewList: ['HOME', 'FIELD', 'SHOP', 'WORKSHOP'],
+      viewList: [
+        stageFocusType.HOME,
+        stageFocusType.FIELD,
+        stageFocusType.SHOP,
+        stageFocusType.WORKSHOP,
+      ],
       handleViewChange,
     }
 

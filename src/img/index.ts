@@ -578,7 +578,7 @@ export const wines: Record<grapeVariety, string> = {
   [grapeVariety.NEBBIOLO]: winePurple,
 }
 
-export const tools = {
+export const tools: Record<string, string> = {
   axe,
   hoe,
   'picker-pole': pickerPole,

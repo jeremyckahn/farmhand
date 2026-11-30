@@ -28,7 +28,7 @@ import {
 
 import { MAX_ROOM_NAME_LENGTH } from '../../common/constants.js'
 import { DEFAULT_ROOM, STAGE_TITLE_MAP } from '../../constants.js'
-import { dialogView } from '../../enums.js'
+import { dialogView, stageFocusType } from '../../enums.js'
 import { integerString } from '../../utils/integerString.js'
 import FarmhandContext from '../Farmhand/Farmhand.context.js'
 
@@ -283,7 +283,7 @@ export const Navigation = ({
   isOnline: boolean
   room: string
   stageFocus: string
-  viewList: string[]
+  viewList: stageFocusType[]
   currentDialogViewLowerCase?: string
   modalTitleId?: string
   modalContentId?: string
@@ -396,7 +396,7 @@ export const Navigation = ({
       >
         {viewList.map((view, i) => (
           <MenuItem key={view} {...{ value: view }}>
-            {i + 1}: {STAGE_TITLE_MAP[view as keyof typeof STAGE_TITLE_MAP]}
+            {i + 1}: {STAGE_TITLE_MAP[view]}
           </MenuItem>
         ))}
       </Select>
