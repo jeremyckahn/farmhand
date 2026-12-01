@@ -25,14 +25,13 @@ const Bloodline = ({
           key={color}
           {...{
             placement: 'top',
-            title: COW_COLOR_NAMES[color as keyof typeof COW_COLOR_NAMES],
+            title: COW_COLOR_NAMES[color],
           }}
         >
           <Li
             className={color.toLowerCase()}
             sx={{
-              background:
-                colors.cow[color.toLowerCase() as keyof typeof colors.cow],
+              background: colors.cow[color.toLowerCase()],
               borderRadius: '50%',
               border: 'solid 1px #000',
               height: dotSize,
