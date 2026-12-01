@@ -1,7 +1,21 @@
 import React, { Component } from 'react'
 import localforage from 'localforage'
 
-import * as reducers from '../../game-logic/reducers/index.js'
+import * as reducersModule from '../../game-logic/reducers/index.js'
+
+const reducers: Record<
+  string,
+  | ((state: farmhand.state, ...args: any[]) => farmhand.state)
+  | ((crop: farmhand.crop | null) => farmhand.crop | null)
+  | ((
+      state: farmhand.state,
+      callback: (
+        plotContents: farmhand.plotContent | null,
+        x: number,
+        y: number
+      ) => void
+    ) => void)
+> = reducersModule
 
 interface Features {
   [key: string]: boolean | undefined
@@ -204,7 +218,7 @@ export class FarmhandReducers extends Component<FarmhandProps, FarmhandState> {
     ).filter(key => key !== 'constructor')
 
     for (const reducerName of reducerNames) {
-      const reducer = reducers[reducerName as keyof typeof reducers] as
+      const reducer = reducers[reducerName] as
         ((state: farmhand.state, ...args: any[]) => farmhand.state) | undefined
 
       if (!reducer) {
