@@ -28,9 +28,13 @@ const isShoveledPlot = (obj: unknown = {}): obj is farmhand.shoveledPlot =>
     obj.daysUntilClear
   )
 
-const isPlotContentACrop = (
-  plotContents: farmhand.plotContent
-): plotContents is farmhand.crop =>
+// Deliberately a plain predicate, not a type guard: while `crop` is a
+// zero-member extension of `plotContent` (see farmhand.d.ts) the two are
+// mutually assignable, and a guard's negation would subtract the whole
+// base type, leaving `never` below. If `crop` ever gains members,
+// convert back to `plotContents is farmhand.crop` in the SAME change —
+// the positive narrowing becomes meaningful and the negation safe.
+const isPlotContentACrop = (plotContents: farmhand.plotContent): boolean =>
   getPlotContentType(plotContents) === itemType.CROP
 
 export const getPlotImage = (
@@ -59,25 +63,23 @@ export const getPlotImage = (
           itemImageId = seedItem.id
       }
 
-      return (itemImages as Record<string, string>)[itemImageId]
+      return itemImages[itemImageId]
     }
 
     if (getPlotContentType(plotContents) === itemType.WEED) {
       const weedColors = ['yellow', 'orange', 'pink']
       const color = weedColors[Math.abs(x * y) % weedColors.length]
 
-      return (itemImages as Record<string, string>)[`weed-${color}`]
+      return itemImages[`weed-${color}`]
     }
 
     // Handle other plot content (non-crop, non-weed)
-    return (itemImages as Record<string, string>)[
-      (plotContents as farmhand.plotContent).itemId
-    ]
+    return itemImages[plotContents.itemId]
   }
 
   if (isShoveledPlot(plotContents)) {
     if (plotContents?.oreId) {
-      return (itemImages as Record<string, string>)[plotContents.oreId]
+      return itemImages[plotContents.oreId]
     }
   }
 
