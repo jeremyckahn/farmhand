@@ -569,7 +569,7 @@ export const useFarmhand = (props: FarmhandProps) => {
         if (typeof viewName === 'string') {
           setState(previous => ({
             ...previous,
-            stageFocus: stageFocusType[viewName as keyof typeof stageFocusType],
+            stageFocus: stageFocusType[viewName],
           }))
         }
       }

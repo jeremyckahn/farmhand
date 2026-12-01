@@ -5,7 +5,19 @@
 // render components without a `<ThemeProvider>` — putting them on a
 // custom theme augmentation would make them `undefined` in that context.
 
-export const colors = {
+export const colors: {
+  itemBackground: string
+  heart: string
+  error: string
+  success: string
+  cardBackground: string
+  cardBackgroundNested: string
+  cardOutline: string
+  dialogOutline: string
+  neutralOutline: string
+  disabledOutline: string
+  cow: Record<string, string>
+} = {
   itemBackground: '#f7b459',
   heart: '#ff4040',
   error: '#ce0000',
@@ -28,7 +40,7 @@ export const colors = {
     white: '#ffffff',
     yellow: '#fff931',
   },
-} as const
+}
 
 // NOTE: These intentionally do not match the app's actual MUI theme
 // `breakpoints.values` (MUI v5 defaults: 600/900/1200/1536). They mirror
