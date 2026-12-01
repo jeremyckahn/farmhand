@@ -102,6 +102,11 @@ declare namespace farmhand {
     lightningStrikesSustained?: number
   }
 
+  // Zero-member extension: structurally identical to plotContent, so the
+  // two are mutually assignable and any `is crop` type guard poisons its
+  // negated path with `never` (see getPlotImage.ts). Candidate for an
+  // app-wide model cleanup — consumers must be converted in the same
+  // change as any member added here.
   interface crop extends plotContent {}
 
   interface plantedTree {
