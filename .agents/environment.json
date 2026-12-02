@@ -1,0 +1,3 @@
+{
+  "install": "git config --global 'url.https://github.com/.insteadOf' 'ssh://git@github.com/' && npm ci && (cd e2e && npm ci && npx playwright install chromium)"
+}
