@@ -270,7 +270,7 @@ export const MAX_LATEST_PEER_MESSAGES = 30
 export const LEFT = 'left'
 export const RIGHT = 'right'
 
-export const TOOLBELT_FIELD_MODES = new Set([
+export const TOOLBELT_FIELD_MODES = new Set<fieldMode>([
   fieldMode.CLEANUP,
   fieldMode.HARVEST,
   fieldMode.WATER,

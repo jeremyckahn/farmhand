@@ -63,7 +63,7 @@ const Home = ({
   ),
 }: {
   completedAchievements: Partial<Record<string, boolean>>
-  handleViewChangeButtonClick: (view: string) => void
+  handleViewChangeButtonClick: (view: stageFocusType) => void
   remainingOnboardingAchievements?: farmhand.achievement[]
 }) => (
   <Div
@@ -278,13 +278,7 @@ export default function Consumer(props: Partial<Parameters<typeof Home>[0]>) {
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <Home
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof Home>[0])}
-        />
+        <Home {...{ ...gameState, ...handlers, ...props }} />
       )}
     </FarmhandContext.Consumer>
   )

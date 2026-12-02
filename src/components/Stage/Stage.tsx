@@ -31,7 +31,7 @@ import forestFloorBg from '../../img/ui/forest-floor.png'
 
 interface StageProps {
   dayCount: number
-  field: farmhand.plotContent[][]
+  field: (farmhand.plotContent | null)[][]
   isMenuOpen?: boolean
   stageFocus: stageFocusType
   useAlternateEndDayButtonPosition?: boolean
@@ -269,13 +269,7 @@ export default function Consumer(props: Partial<Parameters<typeof Stage>[0]>) {
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <Stage
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof Stage>[0])}
-        />
+        <Stage {...{ ...gameState, ...handlers, ...props }} />
       )}
     </FarmhandContext.Consumer>
   )

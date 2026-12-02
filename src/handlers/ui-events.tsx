@@ -153,7 +153,7 @@ export default {
     this.setState(({ selectedItemId }: farmhand.state) => ({
       selectedItemId:
         selectedFieldMode !== PLANT ||
-        (TOOLBELT_FIELD_MODES as Set<fieldMode>).has(selectedFieldMode)
+        TOOLBELT_FIELD_MODES.has(selectedFieldMode)
           ? ''
           : selectedItemId,
       // This handler only fires when an actual Toolbelt tool is clicked,

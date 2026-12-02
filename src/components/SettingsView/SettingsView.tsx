@@ -40,7 +40,8 @@ const SettingsView = ({
 }: {
   allowCustomPeerCowNames: boolean
   handleAllowCustomPeerCowNamesChange: (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
+    _allowCustomPeerCowNames: boolean
   ) => void
   handleClearPersistedDataClick: () => void
   handleExportDataClick: () => void
@@ -54,10 +55,12 @@ const SettingsView = ({
     event: React.ChangeEvent<HTMLInputElement>
   ) => void
   handleUseAlternateEndDayButtonPositionChange: (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
+    _useAlternateEndDayButtonPosition: boolean
   ) => void
   handleShowHomeScreenChange: (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
+    _showHomeScreen: boolean
   ) => void
   showNotifications: boolean
   notificationDuration: number
@@ -278,13 +281,7 @@ export default function Consumer(
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <SettingsView
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof SettingsView>[0])}
-        />
+        <SettingsView {...{ ...gameState, ...handlers, ...props }} />
       )}
     </FarmhandContext.Consumer>
   )
