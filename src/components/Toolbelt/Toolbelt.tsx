@@ -7,7 +7,12 @@ import Typography from '@mui/material/Typography/index.js'
 
 import { Markdown } from '../Markdown/index.js'
 
-import { toolLevel, stageFocusType, toolType } from '../../enums.js'
+import {
+  toolLevel,
+  stageFocusType,
+  toolType,
+  fieldMode as fieldModeEnum,
+} from '../../enums.js'
 import { memoize } from '../../utils/memoize.js'
 import { noop } from '../../utils/noop.js'
 import FarmhandContext from '../Farmhand/Farmhand.context.js'
@@ -44,8 +49,8 @@ const getToolImage = (tool: { level: toolLevel; id: string }) => {
 }
 
 interface ToolbeltProps {
-  fieldMode: string
-  handleFieldModeSelect?: (mode: string) => void
+  fieldMode: fieldModeEnum
+  handleFieldModeSelect?: (mode: fieldModeEnum) => void
   stageFocus?: stageFocusType
   toolLevels?: Record<toolType, toolLevel>
 }
@@ -153,13 +158,7 @@ export default function Consumer(
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <Toolbelt
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof Toolbelt>[0])}
-        />
+        <Toolbelt {...{ ...gameState, ...handlers, ...props }} />
       )}
     </FarmhandContext.Consumer>
   )

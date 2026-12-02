@@ -89,13 +89,7 @@ export default function Consumer(
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <AchievementsView
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof AchievementsView>[0])}
-        />
+        <AchievementsView {...{ ...gameState, ...handlers, ...props }} />
       )}
     </FarmhandContext.Consumer>
   )

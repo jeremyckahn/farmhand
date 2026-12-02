@@ -398,13 +398,7 @@ export default function Consumer(props: Partial<Parameters<typeof Shop>[0]>) {
   return (
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
-        <Shop
-          {...({
-            ...gameState,
-            ...handlers,
-            ...props,
-          } as Parameters<typeof Shop>[0])}
-        />
+        <Shop {...{ ...gameState, ...handlers, ...props }} />
       )}
     </FarmhandContext.Consumer>
   )
