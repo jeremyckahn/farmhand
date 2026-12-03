@@ -282,7 +282,7 @@ export const Navigation = ({
   isDialogViewOpen: boolean
   isOnline: boolean
   room: string
-  stageFocus: string
+  stageFocus: stageFocusType
   viewList: stageFocusType[]
   currentDialogViewLowerCase?: string
   modalTitleId?: string

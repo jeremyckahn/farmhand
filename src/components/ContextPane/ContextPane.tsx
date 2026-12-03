@@ -40,7 +40,7 @@ export const ContextPane = ({
   inventoryLimit,
 }: {
   playerInventory: farmhand.item[]
-  stageFocus: string
+  stageFocus: stageFocusType
   inventory: farmhand.state['inventory']
   inventoryLimit: number
 }) => {
