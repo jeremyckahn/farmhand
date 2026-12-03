@@ -2,6 +2,8 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 
+import { notificationSeverity } from '../../enums.js'
+
 import { OnlinePeersView } from './OnlinePeersView.js'
 
 vi.mock('../../utils/getPlayerName.js', () => ({
@@ -179,12 +181,12 @@ test('displays latest peer messages when present', () => {
     {
       playerId: 'peer1',
       message: 'has joined the game',
-      severity: 'info',
+      severity: notificationSeverity.INFO,
     },
     {
       playerId: 'peer2',
       message: 'offered a cow for trade',
-      severity: 'success',
+      severity: notificationSeverity.SUCCESS,
     },
   ]
 
@@ -264,7 +266,7 @@ test('displays dividers between sections when content is present', () => {
     {
       playerId: 'peer1',
       message: 'test message',
-      severity: 'info',
+      severity: notificationSeverity.INFO,
     },
   ]
 

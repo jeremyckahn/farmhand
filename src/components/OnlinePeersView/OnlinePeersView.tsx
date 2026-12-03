@@ -12,6 +12,7 @@ import BailOutErrorBoundary from '../BailOutErrorBoundary/index.js'
 
 import { levelAchieved } from '../../utils/levelAchieved.js'
 import { getPlayerName } from '../../utils/getPlayerName.js'
+import { notificationSeverity } from '../../enums.js'
 import FarmhandContext from '../Farmhand/Farmhand.context.js'
 
 import CowCard from '../CowCard/index.js'
@@ -26,11 +27,15 @@ const OnlinePeersView = ({
   latestPeerMessages,
   peers,
 }: {
-  activePlayers: number
+  activePlayers?: number | null
   cowIdOfferedForTrade: string
   cowInventory: farmhand.cow[]
   playerId: string
-  latestPeerMessages: { playerId: string; message: string; severity?: string }[]
+  latestPeerMessages: {
+    playerId: string
+    message: string
+    severity?: notificationSeverity
+  }[]
   peers: Record<string, any>
 }) => {
   const peerKeys = Object.keys(peers)
@@ -44,7 +49,7 @@ const OnlinePeersView = ({
 
   return (
     <div {...{ className: 'OnlinePeersView' }}>
-      {activePlayers - 1 > populatedPeers.length && (
+      {activePlayers != null && activePlayers - 1 > populatedPeers.length && (
         <p>Getting player information...</p>
       )}
       <h3>Your player name</h3>
@@ -92,14 +97,18 @@ const OnlinePeersView = ({
                   playerId: peerPlayerId,
                   message,
                   severity = 'info',
-                }: { playerId: string; message: string; severity?: string },
+                }: {
+                  playerId: string
+                  message: string
+                  severity?: notificationSeverity
+                },
                 messageIndex: number
               ) => (
                 <li key={messageIndex}>
                   <Alert
                     {...{
                       elevation: 3,
-                      severity: severity as any,
+                      severity,
                     }}
                   >
                     <Markdown
@@ -129,11 +138,11 @@ export default function Consumer(
     <FarmhandContext.Consumer>
       {({ gameState, handlers }) => (
         <OnlinePeersView
-          {...({
+          {...{
             ...gameState,
             ...handlers,
             ...props,
-          } as Parameters<typeof OnlinePeersView>[0])}
+          }}
         />
       )}
     </FarmhandContext.Consumer>
