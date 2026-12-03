@@ -186,9 +186,22 @@ export const FarmhandShuffleView = () => {
       return 'error'
     }
 
+    // A checkpoint only ever serializes one of the two resumable match
+    // states - any other value is corrupt (a version mismatch already
+    // returned above), so route it to the unresumable-match refund path
+    // rather than asserting it into the closed CheckpointMatchState union.
+    const matchState = serializedMatch.matchState
+
+    if (
+      matchState !== MatchState.WAITING_FOR_PLAYER_SETUP_ACTION &&
+      matchState !== MatchState.WAITING_FOR_PLAYER_TURN_ACTION
+    ) {
+      return 'error'
+    }
+
     try {
       return {
-        matchState: serializedMatch.matchState as CheckpointMatchState,
+        matchState,
         match: deserializeMatch(serializedMatch.match),
         botState: serializedMatch.botState,
       }
