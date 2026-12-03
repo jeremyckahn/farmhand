@@ -1,4 +1,23 @@
 /**
+ * These constant sets deliberately use the `const object + as const + same-
+ * name type alias` pattern instead of real `enum` declarations. The `as const`
+ * casts in this file are load-bearing: they are the only source of the
+ * literal-union types the whole app compiles against.
+ *
+ * Converting them to real (string) enums was attempted and refuted:
+ * - String-enum member types are nominal — a raw literal ('info', 'NONE', ...)
+ *   is NOT assignable to the member type, while under the const pattern the
+ *   member types are plain string literals. The attempt surfaced ~85 errors
+ *   across app code alone (every raw-literal assignment to an enum-typed
+ *   field or parameter).
+ * - Two separate string enums cannot express a subset relationship: the
+ *   `treeLifeStage` ⊇ `cropLifeStage` overlap that life-stage comparisons and
+ *   `getTreeLifeStage` rely on disappears (no shared literal types), which is
+ *   unfixable without adding casts back into the consumer files.
+ * - `randomStream`'s type extends its members with a template-literal union,
+ *   and a same-named type alias is illegal alongside an enum (TS2567).
+ */
+/**
  * @property farmhand.module:enums.cropType
  * @enum
  */
