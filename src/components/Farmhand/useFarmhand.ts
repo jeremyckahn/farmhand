@@ -170,7 +170,7 @@ export const useFarmhand = (props: FarmhandProps) => {
       sendCowTradeRequest: noop,
       showHomeScreen: true,
       showNotifications: true,
-      stageFocus: stageFocusType.HOME as stageFocusType,
+      stageFocus: stageFocusType.HOME,
       todaysNotifications: [],
       todaysLosses: 0,
       todaysPurchases: {},
