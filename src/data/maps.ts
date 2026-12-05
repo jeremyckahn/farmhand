@@ -61,6 +61,14 @@ for (const recipeId of Object.keys(recipes)) {
 
 export const upgradesMap: Record<string, farmhand.upgradesMetadatum> = {}
 
+// The `as` in the loop below is the visible marker of one unverifiable
+// belief: `upgrades` is the module-root `const upgrades: any`
+// (src/data/upgrades.ts) — a bare annotation over any (local or at the
+// root) would be a faith-assertion the compiler accepts without checking,
+// and true avoidance is the queued upgrades data project (type the root
+// Record, validating every entry) — its own branch. The #838
+// namespace-annotation mechanism doesn't apply: a namespace has a real
+// shape to verify against, any has none.
 for (let toolType of Object.keys(upgrades)) {
   for (let upgrade of Object.values(
     (upgrades as Record<string, Record<string, farmhand.upgradesMetadatum>>)[
