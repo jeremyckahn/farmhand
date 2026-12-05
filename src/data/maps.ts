@@ -1,6 +1,6 @@
 import { cropType, recipeType } from '../enums.js'
 
-import * as recipes from './recipes.js'
+import * as recipesModule from './recipes.js'
 import upgrades from './upgrades.js'
 
 import baseItemsMap from './items-map.js'
@@ -46,10 +46,14 @@ export const recipeCategories: Record<
 
 export const recipesMap: Record<string, farmhand.recipe> = {}
 
+// All exports of the recipes module are farmhand.recipe values (each is a
+// convertToRecipe result), so the module namespace binds straight to a
+// string-keyed record: Object.keys over a namespace yields plain strings,
+// which is what the id index below needs.
+const recipes: Record<string, farmhand.recipe> = recipesModule
+
 for (const recipeId of Object.keys(recipes)) {
-  const recipe = (recipes as unknown as Record<string, farmhand.recipe>)[
-    recipeId
-  ]
+  const recipe = recipes[recipeId]
 
   recipeCategories[recipe.recipeType][recipe.id] = recipe
   recipesMap[recipe.id] = recipe
@@ -59,12 +63,9 @@ export const upgradesMap: Record<string, farmhand.upgradesMetadatum> = {}
 
 for (let toolType of Object.keys(upgrades)) {
   for (let upgrade of Object.values(
-    (
-      upgrades as unknown as Record<
-        string,
-        Record<string, farmhand.upgradesMetadatum>
-      >
-    )[toolType]
+    (upgrades as Record<string, Record<string, farmhand.upgradesMetadatum>>)[
+      toolType
+    ]
   )) {
     upgradesMap[upgrade.id] = upgrade
   }
@@ -85,10 +86,14 @@ export const fermentableItemsMap: Record<string, farmhand.item> =
     })
   )
 
+// The `as farmhand.seedItem` below is load-bearing: baseItemsMap's element
+// is the loose farmhand.item, and seed-ness is runtime-only (presence of
+// growsInto - the crop() factory returns a flat item whose isSeed split the
+// model never encodes), so no declaration can narrow the lookup yet.
 export const cropItemIdToSeedItemMap: Record<string, farmhand.seedItem> =
   Object.entries(baseItemsMap).reduce<Record<string, farmhand.seedItem>>(
     (acc, [itemId, item]) => {
-      const { growsInto } = item as { growsInto?: string | string[] }
+      const { growsInto } = item
 
       if (growsInto) {
         const variants = Array.isArray(growsInto) ? growsInto : [growsInto]
@@ -109,6 +114,11 @@ export const cropTypeToIdMap: Record<string, string | Array<string>> = {
   [CARROT]: 'carrot',
   [CORN]: 'corn',
   [GARLIC]: 'garlic',
+  // grapeSeed is declared farmhand.item (the crop() factory returns a flat
+  // item; the seed split is runtime-only, so the annotation can't be
+  // farmhand.seedItem without an undefined-vs-required growsInto gap), which
+  // leaves growsInto optional - the cast only drops the undefined this
+  // non-optional map slot can't hold.
   [GRAPE]: grapeSeed.growsInto as string | string[],
   [JALAPENO]: 'jalapeno',
   [OLIVE]: 'olive',
