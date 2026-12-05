@@ -8,6 +8,15 @@ import { levelAchieved } from './levelAchieved.js'
 export const transformStateDataForImport = (
   state: farmhand.state
 ): farmhand.state => {
+  // Imported saves are untrusted JSON blobs, so sanitizing works on a
+  // record of unknowns: the dynamic `delete` of rejected/legacy keys below
+  // is the part a closed typed object can't express. The casts further
+  // down re-assert the precise types field by field; a fully cast-free
+  // version would mean validating/coercing every state field from unknown
+  // (a data-typing project, not a pure refactor). The `as unknown as` in
+  // the return is the only form that compiles: `farmhand.state` and
+  // `Record<string, unknown>` sufficiently overlap in neither direction,
+  // so a single `as` is rejected (TS2352).
   let sanitizedState: Record<string, unknown> = { ...state }
 
   const rejectedKeys = ['version']
@@ -24,7 +33,7 @@ export const transformStateDataForImport = (
   ) {
     sanitizedState = {
       ...sanitizedState,
-      stageFocus: STANDARD_VIEW_LIST[0] as stageFocusType,
+      stageFocus: STANDARD_VIEW_LIST[0],
     }
   }
 
