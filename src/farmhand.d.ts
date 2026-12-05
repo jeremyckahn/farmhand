@@ -67,7 +67,7 @@ declare namespace farmhand {
   }
 
   interface seedItem extends item {
-    growsInto: string
+    growsInto: string | string[]
   }
 
   interface cropVariety extends item {
