@@ -196,6 +196,19 @@ export const MemoPlot = memo(
   }
 )
 
+// The subset of the transform state the render-prop callback in Field
+// spreads into FieldContentWrapper. Named rather than left `any`:
+// react-zoom-pan-pinch types its callback argument as a bare `{}`
+// (getCallbackProps), so the consumed shape below is the only honest
+// contract to name.
+interface FieldTransformState {
+  previousScale: number
+  resetTransform: () => void
+  scale: number
+  zoomIn: () => void
+  zoomOut: () => void
+}
+
 export const FieldContentWrapper = ({
   fieldContent,
 
@@ -644,10 +657,16 @@ export const Field = (props: FieldProps) => {
           }}
         >
           {
-            // react-zoom-pan-pinch's own types declare `children` as
-            // `ReactNode`, but it actually implements the common
-            // function-as-children render-prop pattern at runtime.
-            ((transformProps: any) => (
+            // react-zoom-pan-pinch's own types lie about this slot: they
+            // declare `children` as `ReactNode` (and the callback argument
+            // as a bare `{}` via getCallbackProps), while the runtime
+            // implements the function-as-children render-prop pattern. The
+            // double assertion is the minimal honest bridge into that
+            // declared-ReactNode slot - the root cause sits in the library
+            // d.ts, so the cast stays (same class as the MUI Select handler
+            // `any`s); only its argument is typed precisely, via
+            // FieldTransformState.
+            ((transformProps: FieldTransformState) => (
               <FieldContentWrapper
                 {...{
                   ...transformProps,
