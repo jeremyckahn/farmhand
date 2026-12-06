@@ -25,7 +25,23 @@ const coalNeededForIngots = (ingotId: string, amount = 1) => {
 const { bronzeIngot, ironIngot, silverIngot, goldIngot } = recipes
 const { coal } = items
 
-const upgrades: any = {
+// The literal as authored: each entry carries only its own members. The
+// loop below injects the five members that make an entry a full
+// upgradesMetadatum (toolType, level, value, doesPriceFluctuate, type) via
+// in-place Object.assign - a mutation the type system can't see through,
+// which is why the export crosses from this authoring shape to
+// farmhand.upgradesMetadata with a single assertion. Every entry is
+// compiler-checked against the authoring shape here.
+const upgrades: Record<
+  string,
+  Record<
+    string,
+    Pick<
+      farmhand.upgradesMetadatum,
+      'id' | 'name' | 'description' | 'ingredients' | 'nextLevel' | 'isMaxLevel'
+    >
+  >
+> = {
   [toolType.HOE]: {
     [toolLevel.DEFAULT]: {
       id: 'hoe-default',
@@ -278,4 +294,4 @@ for (let currentToolType in upgrades) {
   }
 }
 
-export default upgrades
+export default upgrades as farmhand.upgradesMetadata
