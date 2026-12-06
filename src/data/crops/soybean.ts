@@ -4,7 +4,7 @@ import { cropType } from '../../enums.js'
 /**
  * @property farmhand.module:items.soybeanSeed
  */
-export const soybeanSeed: farmhand.item = crop({
+export const soybeanSeed: farmhand.seedItem = crop({
   cropType: cropType.SOYBEAN,
   cropTimeline: [2, 2],
   growsInto: 'soybean',

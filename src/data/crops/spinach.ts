@@ -4,7 +4,7 @@ import { cropType, season } from '../../enums.js'
 /**
  * @property farmhand.module:items.spinachSeed
  */
-export const spinachSeed: farmhand.item = crop({
+export const spinachSeed: farmhand.seedItem = crop({
   cropType: cropType.SPINACH,
   cropTimeline: [2, 4],
   growsInto: 'spinach',

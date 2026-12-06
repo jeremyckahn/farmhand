@@ -1,4 +1,5 @@
 import { cropType, recipeType } from '../enums.js'
+import { isSeedItem } from '../utils/isSeedItem.js'
 
 import * as recipesModule from './recipes.js'
 import upgrades from './upgrades.js'
@@ -82,20 +83,15 @@ export const fermentableItemsMap: Record<string, farmhand.item> =
     })
   )
 
-// The `as farmhand.seedItem` below is load-bearing: baseItemsMap's element
-// is the loose farmhand.item, and seed-ness is runtime-only (presence of
-// growsInto - the crop() factory returns a flat item whose isSeed split the
-// model never encodes), so no declaration can narrow the lookup yet.
 export const cropItemIdToSeedItemMap: Record<string, farmhand.seedItem> =
   Object.entries(baseItemsMap).reduce<Record<string, farmhand.seedItem>>(
-    (acc, [itemId, item]) => {
-      const { growsInto } = item
-
-      if (growsInto) {
+    (acc, [, item]) => {
+      if (isSeedItem(item)) {
+        const { growsInto } = item
         const variants = Array.isArray(growsInto) ? growsInto : [growsInto]
 
         for (const variantId of variants) {
-          acc[variantId] = baseItemsMap[itemId] as farmhand.seedItem
+          acc[variantId] = item
         }
       }
 
@@ -110,12 +106,7 @@ export const cropTypeToIdMap: Record<string, string | Array<string>> = {
   [CARROT]: 'carrot',
   [CORN]: 'corn',
   [GARLIC]: 'garlic',
-  // grapeSeed is declared farmhand.item (the crop() factory returns a flat
-  // item; the seed split is runtime-only, so the annotation can't be
-  // farmhand.seedItem without an undefined-vs-required growsInto gap), which
-  // leaves growsInto optional - the cast only drops the undefined this
-  // non-optional map slot can't hold.
-  [GRAPE]: grapeSeed.growsInto as string | string[],
+  [GRAPE]: grapeSeed.growsInto,
   [JALAPENO]: 'jalapeno',
   [OLIVE]: 'olive',
   [ONION]: 'onion',

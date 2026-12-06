@@ -1,7 +1,7 @@
 import { crop, fromSeed } from '../crop.js'
 import { cropType, season } from '../../enums.js'
 
-export const carrotSeed: farmhand.item = crop({
+export const carrotSeed: farmhand.seedItem = crop({
   cropType: cropType.CARROT,
   cropTimeline: [2, 1, 1, 1],
   growsInto: 'carrot',
