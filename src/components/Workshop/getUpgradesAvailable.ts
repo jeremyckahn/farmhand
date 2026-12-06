@@ -1,3 +1,4 @@
+import { toolLevel } from '../../enums.js'
 import toolUpgrades from '../../data/upgrades.js'
 import { recipesMap } from '../../data/maps.js'
 
@@ -8,7 +9,7 @@ import { recipesMap } from '../../data/maps.js'
  */
 interface GetUpgradesAvailableArgs {
   learnedForgeRecipes: string[]
-  toolLevels: Record<string, string>
+  toolLevels: Record<string, toolLevel>
 }
 
 export function getUpgradesAvailable({
@@ -17,13 +18,11 @@ export function getUpgradesAvailable({
 }: GetUpgradesAvailableArgs): farmhand.forgeableUpgrade[] {
   let upgradesAvailable: farmhand.forgeableUpgrade[] = []
 
-  const typedToolUpgrades = toolUpgrades
-
-  for (let type of Object.keys(typedToolUpgrades)) {
-    const upgrade = typedToolUpgrades[type][toolLevels[type]]
+  for (let type of Object.keys(toolUpgrades)) {
+    const upgrade = toolUpgrades[type][toolLevels[type]]
 
     if (upgrade && !upgrade.isMaxLevel && upgrade.nextLevel) {
-      const nextLevelUpgrade = typedToolUpgrades[type][upgrade.nextLevel]
+      const nextLevelUpgrade = toolUpgrades[type][upgrade.nextLevel]
 
       if (!nextLevelUpgrade) {
         continue
