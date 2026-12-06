@@ -858,7 +858,7 @@ export const compost = convertToRecipe({
 /**
  * @property farmhand.module:recipes.fertilizer
  */
-export const fertilizer: farmhand.item = convertToRecipe({
+export const fertilizer: farmhand.recipe = convertToRecipe({
   id: 'fertilizer',
   name: 'Fertilizer',
   ingredients: {

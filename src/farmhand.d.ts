@@ -67,7 +67,7 @@ declare namespace farmhand {
   }
 
   interface seedItem extends item {
-    growsInto: string
+    growsInto: string | string[]
   }
 
   interface cropVariety extends item {
@@ -254,7 +254,10 @@ declare namespace farmhand {
     description?: string
     name: string
     ingredients?: Record<item['id'], number>
-    nextLevel?: import('./enums.js').toolLevel
+    // Next level is never DEFAULT (the level chain only moves forward),
+    // which is what lets getUpgradesAvailable index the per-level table with
+    // it and know the result is a forgeable (non-default) entry.
+    nextLevel?: Exclude<import('./enums.js').toolLevel, 'DEFAULT'>
     isMaxLevel?: boolean
     toolType?: import('./enums.js').toolType
     level?: import('./enums.js').toolLevel
@@ -270,12 +273,21 @@ declare namespace farmhand {
     ingredients: Record<string, number>
   }
 
-  type upgradesMetadata = {
-    [key in import('./enums.js').toolType]?: Record<
-      import('./enums.js').toolLevel,
-      upgradesMetadatum
-    >
-  }
+  // The upgrades table, as consumed: string-keyed at the tool level so
+  // reflection (Object.keys over the module, string levels coming from
+  // state.toolLevels) indexes it without casts, and per-level precise so
+  // the DEFAULT entry (a plain upgradesMetadatum - no ingredients) is
+  // distinct from every other level (a forgeableUpgrade - the data gives
+  // each non-default entry ingredients). Both axes are partial on purpose:
+  // only 5 of 6 tool types and 5 of 6 levels exist in the data.
+  type upgradesMetadata = Record<
+    string,
+    {
+      [key in import('./enums.js').toolLevel]?: key extends 'DEFAULT'
+        ? upgradesMetadatum
+        : forgeableUpgrade
+    }
+  >
 
   interface levelEntitlements {
     sprinklerRange: number
