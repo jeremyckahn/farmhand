@@ -26,7 +26,7 @@ const grape = (
 /**
  * @property farmhand.module:items.grapeSeed
  */
-export const grapeSeed: farmhand.item = crop({
+export const grapeSeed: farmhand.seedItem = crop({
   cropType: cropType.GRAPE,
   cropTimeline: [3, 4],
   growsInto: [
