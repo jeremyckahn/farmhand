@@ -15,9 +15,13 @@ interface CropArgs extends Partial<farmhand.item> {
 // Seeds and non-seeds come out of one factory via a runtime split
 // (isSeed = Boolean(growsInto)). The overloads turn that split into the
 // return type: calls that pass a growsInto produce a farmhand.seedItem
-// (required growsInto), everything else a plain farmhand.item.
+// (required growsInto), everything else a plain farmhand.item. One
+// degenerate case the types can't express: an empty-string growsInto
+// typechecks as a seed but routes to the non-seed branch at runtime
+// (no non-empty-string type exists) - isSeedItem remains the runtime
+// authority for values like that, and no data passes one.
 export function crop(
-  args: CropArgs & { growsInto: `${string}` | string[] }
+  args: CropArgs & { growsInto: string | string[] }
 ): farmhand.seedItem
 export function crop(args: CropArgs): farmhand.item
 export function crop({
