@@ -1,4 +1,4 @@
-import * as items from '../data/items.js'
+import * as itemsModule from '../data/items.js'
 
 /**
  * ⚠️⚠️⚠️ This is a low-level object that is UNSAFE to use directly outside of
@@ -7,10 +7,12 @@ import * as items from '../data/items.js'
 make it more obvious during development that this should generally not be
 used directly.
  */
+const items: Record<string, farmhand.item> = itemsModule
+
 const itemsMap: Record<string, farmhand.item> = {
   ...Object.keys(items).reduce<Record<string, farmhand.item>>(
     (acc, itemName) => {
-      const item = (items as any)[itemName]
+      const item = items[itemName]
 
       acc[item.id] = item
       return acc
