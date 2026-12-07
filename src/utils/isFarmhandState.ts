@@ -247,30 +247,36 @@ const isPeerMetadata = (value: unknown): boolean =>
     { cowOfferedForTrade: isNullable(isCow) }
   )
 
-// farmhandShuffle's serializedMatch crosses the wire with an external
-// library, so only the top-level envelope is checked: the opaque
-// matchState/match/botState blobs stay plain objects.
+// The wire envelope of farmhandShuffle's serializedMatch. The external
+// match library owns this format, and its persisted form has drifted
+// from the in-memory model the d.ts mirrors — a 0.1.0 save stores
+// matchState as a phase string, not a match-state object — so only the
+// envelope (a plain object) is validated; nothing inside is (aligning
+// the d.ts model with the persisted shape is a separate model PR).
 const isSerializedFarmhandShuffleMatch = (value: unknown): boolean =>
-  isShapeOf(value, {
-    libraryVersion: isString,
-    userPlayerId: isString,
-    opponentPlayerId: isString,
-    matchState: isPlainObject,
-    match: isPlainObject,
-    botState: isPlainObject,
-  })
+  isPlainObject(value)
 
 const isFarmhandShuffle = (value: unknown): boolean =>
-  isShapeOf(value, {
-    isMatchInProgress: isBoolean,
-    wager: isFiniteNumber,
-    serializedMatch: isNullable(isSerializedFarmhandShuffleMatch),
-    totalMatchesPlayed: isFiniteNumber,
-    totalWins: isFiniteNumber,
-    totalLosses: isFiniteNumber,
-    currentWinStreak: isFiniteNumber,
-    longestWinStreak: isFiniteNumber,
-  })
+  isShapeOf(
+    value,
+    {
+      isMatchInProgress: isBoolean,
+      wager: isFiniteNumber,
+    },
+    {
+      // The counters and streaks landed after the core match pair, and
+      // pre-shuffle saves have no farmhandShuffle key at all: absence is
+      // tolerated at every level here (the app code already reads these
+      // option-tolerantly), while a PRESENT member of a wrong type still
+      // fails.
+      serializedMatch: isNullable(isSerializedFarmhandShuffleMatch),
+      totalMatchesPlayed: isFiniteNumber,
+      totalWins: isFiniteNumber,
+      totalLosses: isFiniteNumber,
+      currentWinStreak: isFiniteNumber,
+      longestWinStreak: isFiniteNumber,
+    }
+  )
 
 // toolLevels: values must be tool-level enum members. Keys are not
 // checked: a Record is key-open at runtime — legacy keys are inert, and

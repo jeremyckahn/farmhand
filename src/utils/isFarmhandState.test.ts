@@ -56,4 +56,33 @@ describe('isFarmhandState', () => {
       false
     )
   })
+
+  test('accepts a saved farmhandShuffle in the external library wire format', () => {
+    // The persisted match format is owned by the external match library and
+    // has drifted from the in-memory model: a 0.1.0 save stores matchState
+    // as a phase string, and older saves predate the later-added counters.
+    expect(
+      isFarmhandState({
+        farmhandShuffle: {
+          isMatchInProgress: true,
+          wager: 50,
+          serializedMatch: {
+            libraryVersion: '0.1.0',
+            matchState: 'WAITING_FOR_PLAYER_TURN_ACTION',
+            match: { sessionOwnerPlayerId: 'abc' },
+            botState: { cropsToPlayDuringTurn: 0 },
+            userPlayerId: 'abc',
+            opponentPlayerId: 'bot',
+          },
+        },
+      })
+    ).toBe(true)
+
+    // A core-era save without the later-added counters must still import.
+    expect(
+      isFarmhandState({
+        farmhandShuffle: { isMatchInProgress: false, wager: 50 },
+      })
+    ).toBe(true)
+  })
 })

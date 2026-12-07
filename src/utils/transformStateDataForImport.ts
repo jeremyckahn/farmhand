@@ -27,10 +27,13 @@ export const transformStateDataForImport = (state: unknown): farmhand.state => {
   // the import loudly, naming the members, completing the hard fail the
   // import handlers already do for unparseable files.
   //
-  // Absence is tolerated at the top level (production callers pre-fill the
-  // full createInitialState() shape before calling this; only tests feed a
-  // partial blob directly), extra (legacy) keys are ignored, and nested
-  // units are checked strictly.
+  // Absence is tolerated at the top level: the import handlers hand over
+  // the raw parsed blob (no pre-fill), then reduce by persisted keys and
+  // merge into the live state — members the save lacks are simply filled
+  // from the live state. Present members are checked strictly (the
+  // fix-forward repairs above handle the known-corrupt cases), extra
+  // legacy keys stay inert, and the guard turns anything else into a
+  // loud, named import failure.
   if (!isPlainObject(state)) {
     throw new Error(
       `Imported save must be a JSON object, got ${state === null ? 'null' : typeof state}.`
