@@ -230,4 +230,68 @@ describe('transformStateDataForImport', () => {
 
     expect(sanitizedState.toolLevels).toEqual(state.toolLevels)
   })
+
+  test('throws if the input is not a JSON object', () => {
+    expect(() => transformStateDataForImport('not a save')).toThrow(
+      /must be a JSON object/
+    )
+    expect(() => transformStateDataForImport(null)).toThrow(/got null/)
+  })
+
+  test('throws naming the members when present members have wrong types', () => {
+    state.dayCount = 'a hundred' as any
+    state.money = 'a lot' as any
+
+    expect(() => transformStateDataForImport(state as any)).toThrow(
+      /dayCount, money/
+    )
+  })
+
+  test('resets a present-but-malformed cowBreedingPen to the empty-pen sentinel', () => {
+    state.cowBreedingPen = { daysUntilBirth: 'soon' } as any
+
+    const sanitizedState = transformStateDataForImport(state as any)
+
+    expect(sanitizedState.cowBreedingPen).toEqual({
+      cowId1: null,
+      cowId2: null,
+      daysUntilBirth: -1,
+    })
+  })
+
+  test('drops non-cow entries from a present cowInventory', () => {
+    const cow = getCowStub({ id: 'abc' })
+
+    state.cowInventory = [cow, 'a string'] as any
+
+    const sanitizedState = transformStateDataForImport(state as any)
+
+    expect(sanitizedState.cowInventory).toHaveLength(1)
+    expect(sanitizedState.cowInventory?.[0]).toBe(cow)
+  })
+
+  test('recomputes experience from itemsSold when experience is not a number', () => {
+    state.experience = 'stale' as any
+    state.itemsSold = { carrot: 5, 'carrot-seed': 10 }
+
+    const sanitizedState = transformStateDataForImport(state as any)
+
+    expect(sanitizedState.experience).toBe(5)
+  })
+
+  test('throws naming the member when toolLevels is present but not a record of tool levels', () => {
+    state.toolLevels = 'garbage' as any
+
+    expect(() => transformStateDataForImport(state as any)).toThrow(
+      /toolLevels/
+    )
+  })
+
+  test('throws naming the member when a nested unit is malformed', () => {
+    state.cowForSale = { id: 'not-a-full-cow' } as any
+
+    expect(() => transformStateDataForImport(state as any)).toThrow(
+      /cowForSale/
+    )
+  })
 })

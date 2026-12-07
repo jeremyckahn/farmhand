@@ -1,29 +1,52 @@
 import { stageFocusType, toolLevel, toolType } from '../enums.js'
 import { STANDARD_VIEW_LIST } from '../constants.js'
 
+import {
+  getInvalidStateMembers,
+  isCow,
+  isCowBreedingPen,
+  isFarmhandState,
+  isFiniteNumber,
+  isPlainObject,
+  isToolLevels,
+} from './isFarmhandState.js'
+
 import { farmProductsSold } from './farmProductsSold.js'
 import { getLevelEntitlements } from './getLevelEntitlements.js'
 import { levelAchieved } from './levelAchieved.js'
 
-export const transformStateDataForImport = (
-  state: farmhand.state
-): farmhand.state => {
-  // Imported saves are untrusted JSON blobs, so sanitizing works on a
+export const transformStateDataForImport = (state: unknown): farmhand.state => {
+  // Imported saves are untrusted JSON blobs, so sanitization operates on a
   // record of unknowns: the dynamic `delete` of rejected/legacy keys below
-  // is the part a closed typed object can't express. The casts further
-  // down re-assert the precise types field by field; a fully cast-free
-  // version would mean validating/coercing every state field from unknown
-  // (a data-typing project, not a pure refactor). The `as unknown as` in
-  // the return is the only form that compiles: `farmhand.state` and
-  // `Record<string, unknown>` sufficiently overlap in neither direction,
-  // so a single `as` is rejected (TS2352).
-  let sanitizedState: Record<string, unknown> = { ...state }
+  // is the part a closed typed object can't express. Instead of asserting
+  // the precise types field-by-field (the old `as` casts), this function
+  // validates them: the named fields below get guard checks and
+  // fix-forward repairs where a repair is knowable (the same pattern the
+  // mitigation blocks already used), and the return runs the full-model
+  // guard from isFarmhandState — a present member of the wrong type fails
+  // the import loudly, naming the members, completing the hard fail the
+  // import handlers already do for unparseable files.
+  //
+  // Absence is tolerated at the top level (production callers pre-fill the
+  // full createInitialState() shape before calling this; only tests feed a
+  // partial blob directly), extra (legacy) keys are ignored, and nested
+  // units are checked strictly.
+  if (!isPlainObject(state)) {
+    throw new Error(
+      `Imported save must be a JSON object, got ${state === null ? 'null' : typeof state}.`
+    )
+  }
+
+  let sanitizedState = state
 
   const rejectedKeys = ['version']
 
   rejectedKeys.forEach(rejectedKey => delete sanitizedState[rejectedKey])
 
-  if (sanitizedState.experience === 0) {
+  if (
+    sanitizedState.experience === 0 ||
+    !isFiniteNumber(sanitizedState.experience)
+  ) {
     sanitizedState.experience = farmProductsSold(sanitizedState.itemsSold || {})
   }
 
@@ -43,17 +66,45 @@ export const transformStateDataForImport = (
   // cowInventory, but at least one player's game somehow got into that state.
   // This block detects such an invalid state and corrects it.
   {
-    const { cowId1, cowId2 } = (sanitizedState.cowBreedingPen ?? {}) as Partial<
-      farmhand.state['cowBreedingPen']
-    >
+    const rawPen = sanitizedState.cowBreedingPen
 
-    const cowPenIdMap = (
-      (sanitizedState.cowInventory ?? []) as farmhand.cow[]
-    ).reduce((acc: Record<string, farmhand.cow>, cow: farmhand.cow) => {
-      acc[cow.id] = cow
+    if (rawPen != null && !isCowBreedingPen(rawPen)) {
+      // A present-but-malformed pen gets the same empty-pen sentinel the
+      // cross-check below applies to a valid pen with a dangling cow id.
+      sanitizedState.cowBreedingPen = {
+        cowId1: null,
+        cowId2: null,
+        daysUntilBirth: -1,
+      }
+    }
 
-      return acc
-    }, {})
+    const pen = sanitizedState.cowBreedingPen
+    const cowBreedingPen =
+      pen != null && isCowBreedingPen(pen)
+        ? pen
+        : { cowId1: null, cowId2: null }
+
+    const { cowId1, cowId2 } = cowBreedingPen
+
+    const rawCowInventory = sanitizedState.cowInventory
+    const cowInventory: farmhand.cow[] = Array.isArray(rawCowInventory)
+      ? rawCowInventory.filter(isCow)
+      : []
+
+    if (rawCowInventory != null) {
+      // Non-cow entries are dropped (and the filtered list written back)
+      // so the return guard sees a cow[] instead of the corrupt list.
+      sanitizedState.cowInventory = cowInventory
+    }
+
+    const cowPenIdMap = cowInventory.reduce(
+      (acc: Record<string, farmhand.cow>, cow: farmhand.cow) => {
+        acc[cow.id] = cow
+
+        return acc
+      },
+      {}
+    )
 
     const isCowInBreedingPenMissingFromInventory = [cowId1, cowId2].some(
       cowId => {
@@ -71,40 +122,22 @@ export const transformStateDataForImport = (
     }
   }
 
-  // NOTE: Legacy data trasformation for https://github.com/jeremyckahn/farmhand/issues/387
-  if (sanitizedState.id) {
-    sanitizedState.playerId = sanitizedState.id
-    delete sanitizedState.id
-  }
+  const experience = sanitizedState.experience
 
-  // NOTE: Legacy data transformation for saves persisted before the AXE and
-  // PICKER_POLE tools were added. toolLevels is merged as a whole object on
-  // import (see useFarmhand.ts), so an old save's toolLevels has no key at
-  // all for a newly-added tool rather than an explicit UNAVAILABLE -
-  // leaving Toolbelt.tsx unable to resolve a tool image for it and
-  // crashing on tool.level.toLowerCase().
-  //
-  // A save whose player is already past the level that unlocks a tool (see
-  // levels.ts) never gets another chance to unlock it retroactively -
-  // processLevelUp only fires on a *new* level-up crossing that threshold,
-  // not on load - so backfill straight to DEFAULT for those players rather
-  // than leaving them permanently locked out of a tool they should already
-  // have.
   for (const backfilledToolType of [toolType.AXE, toolType.PICKER_POLE]) {
-    if (
-      sanitizedState.toolLevels &&
-      !(sanitizedState.toolLevels as farmhand.state['toolLevels'])[
-        backfilledToolType
-      ]
-    ) {
+    const toolLevels = sanitizedState.toolLevels
+    const validToolLevels =
+      toolLevels != null && isToolLevels(toolLevels) ? toolLevels : null
+
+    if (validToolLevels !== null && !validToolLevels[backfilledToolType]) {
       const hasUnlockedTool = Boolean(
         getLevelEntitlements(
-          levelAchieved((sanitizedState.experience ?? 0) as number)
+          levelAchieved(isFiniteNumber(experience) ? experience : 0)
         ).tools[backfilledToolType]
       )
 
       sanitizedState.toolLevels = {
-        ...(sanitizedState.toolLevels as farmhand.state['toolLevels']),
+        ...(validToolLevels ?? {}),
         [backfilledToolType]: hasUnlockedTool
           ? toolLevel.DEFAULT
           : toolLevel.UNAVAILABLE,
@@ -112,5 +145,13 @@ export const transformStateDataForImport = (
     }
   }
 
-  return sanitizedState as unknown as farmhand.state
+  if (!isFarmhandState(sanitizedState)) {
+    throw new Error(
+      `Imported save failed state validation - invalid member(s): ${getInvalidStateMembers(
+        sanitizedState
+      ).join(', ')}`
+    )
+  }
+
+  return sanitizedState
 }
