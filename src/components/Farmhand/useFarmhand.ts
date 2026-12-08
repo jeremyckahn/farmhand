@@ -614,10 +614,25 @@ export const useFarmhand = (props: FarmhandProps) => {
       if (!isMounted) return
 
       if (persistedState) {
-        const sanitizedState = transformStateDataForImport({
-          ...createInitialState(),
-          ...persistedState,
-        })
+        let sanitizedState: farmhand.state
+
+        try {
+          sanitizedState = transformStateDataForImport({
+            ...createInitialState(),
+            ...persistedState,
+          })
+        } catch (error) {
+          // A persisted save that fails state validation must not blank
+          // the app: surface the failure and boot into a fresh game (the
+          // invalid members are named in the error; clearing saved data
+          // recovers).
+          console.error(error)
+          boundReducersRef.current.showNotification(
+            'Saved game data was invalid and could not be loaded.',
+            'error'
+          )
+          sanitizedState = createInitialState()
+        }
         const { isCombineEnabled, newDayNotifications } = sanitizedState
         const restoredStageFocus =
           getValidatedStageFocusFromHash(sanitizedState)

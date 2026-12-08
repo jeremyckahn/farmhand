@@ -125,6 +125,17 @@ export const transformStateDataForImport = (state: unknown): farmhand.state => {
     }
   }
 
+  // NOTE: Legacy data transformation for
+  // https://github.com/jeremyckahn/farmhand/issues/387 (the id → playerId
+  // rename): pre-rename saves persist `id` and no playerId, so migrate the
+  // original id and a returning player keeps their identity. A non-string
+  // `id` is left inert: migrating it would fail the guard's string check
+  // on playerId.
+  if (typeof sanitizedState.id === 'string' && sanitizedState.id) {
+    sanitizedState.playerId = sanitizedState.id
+    delete sanitizedState.id
+  }
+
   const experience = sanitizedState.experience
 
   for (const backfilledToolType of [toolType.AXE, toolType.PICKER_POLE]) {

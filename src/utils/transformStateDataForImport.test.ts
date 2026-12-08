@@ -279,6 +279,15 @@ describe('transformStateDataForImport', () => {
     expect(sanitizedState.experience).toBe(5)
   })
 
+  test('migrates a pre-rename id to playerId and deletes the legacy key', () => {
+    ;(state as any).id = 'legacy-player-id'
+
+    const sanitizedState = transformStateDataForImport(state as any)
+
+    expect(sanitizedState.playerId).toBe('legacy-player-id')
+    expect((sanitizedState as any).id).toBeUndefined()
+  })
+
   test('throws naming the member when toolLevels is present but not a record of tool levels', () => {
     state.toolLevels = 'garbage' as any
 
