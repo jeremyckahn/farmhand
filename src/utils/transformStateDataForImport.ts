@@ -9,11 +9,14 @@ import {
   isFiniteNumber,
   isPlainObject,
   isToolLevels,
+  repairStateMembers,
 } from './isFarmhandState.js'
 
 import {
   backfillLegacyCow,
   backfillLegacyField,
+  backfillLegacyNewDayNotifications,
+  backfillLegacyNotificationLog,
 } from './backfillLegacyUnits.js'
 import { farmProductsSold } from './farmProductsSold.js'
 import { getLevelEntitlements } from './getLevelEntitlements.js'
@@ -53,6 +56,12 @@ export const transformStateDataForImport = (state: unknown): farmhand.state => {
 
   rejectedKeys.forEach(rejectedKey => delete sanitizedState[rejectedKey])
 
+  // NaN/±Infinity (or null, their JSON image) in any number slot of the
+  // model becomes 0 - see repairStateMembers. This runs first so the
+  // checks below (the experience recompute, the cow filter) see repaired
+  // values.
+  sanitizedState = repairStateMembers(sanitizedState)
+
   if (
     sanitizedState.experience === 0 ||
     !isFiniteNumber(sanitizedState.experience)
@@ -81,8 +90,8 @@ export const transformStateDataForImport = (state: unknown): farmhand.state => {
     delete sanitizedState.id
   }
 
-  // NOTE: Legacy data transformation for cows and plots created before some
-  // of their model fields existed (see backfillLegacyUnits.ts). This runs
+  // NOTE: Legacy data transformation for cows, plots and notifications
+  // created before some of their model fields existed (see backfillLegacyUnits.ts). This runs
   // before the cow filtering below so a real cow that merely predates a
   // field is upgraded rather than dropped.
   {
@@ -111,6 +120,18 @@ export const transformStateDataForImport = (state: unknown): farmhand.state => {
 
     if (sanitizedState.field !== undefined) {
       sanitizedState.field = backfillLegacyField(sanitizedState.field)
+    }
+
+    if (sanitizedState.newDayNotifications !== undefined) {
+      sanitizedState.newDayNotifications = backfillLegacyNewDayNotifications(
+        sanitizedState.newDayNotifications
+      )
+    }
+
+    if (sanitizedState.notificationLog !== undefined) {
+      sanitizedState.notificationLog = backfillLegacyNotificationLog(
+        sanitizedState.notificationLog
+      )
     }
   }
 

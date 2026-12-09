@@ -381,6 +381,45 @@ describe('transformStateDataForImport', () => {
       })
     })
 
+    test('loads NaN money (null in a JSON export) as 0', () => {
+      state.money = null as any
+
+      expect(transformStateDataForImport(state as any).money).toBe(0)
+
+      state.money = NaN
+
+      expect(transformStateDataForImport(state as any).money).toBe(0)
+    })
+
+    test('recomputes a NaN experience from itemsSold', () => {
+      state.experience = null as any
+      state.itemsSold = { carrot: 5 }
+
+      expect(transformStateDataForImport(state as any).experience).toBe(5)
+    })
+
+    test('accepts notifications persisted before severity levels', () => {
+      state.newDayNotifications = ['It rained'] as any
+      state.notificationLog = [{ day: 4, notifications: ['It rained'] }] as any
+
+      const sanitizedState = transformStateDataForImport(state as any)
+
+      expect(sanitizedState.newDayNotifications).toEqual([
+        { message: 'It rained', severity: 'info' },
+      ])
+      expect(sanitizedState.notificationLog).toEqual([
+        {
+          day: 4,
+          notifications: {
+            error: [],
+            info: ['It rained'],
+            success: [],
+            warning: [],
+          },
+        },
+      ])
+    })
+
     test('accepts plots planted before fertilizerType existed', () => {
       state.field = [[{ itemId: 'carrot', isFertilized: true }, null]] as any
 

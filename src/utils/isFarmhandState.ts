@@ -11,6 +11,8 @@ import {
 
 type Checker = (value: unknown) => boolean
 
+type Repair = (value: unknown) => unknown
+
 // ---------------------------------------------------------------------------
 // Base checkers
 //
@@ -22,7 +24,52 @@ type Checker = (value: unknown) => boolean
 // the actually-offending member), never mutate the blob, and are written so
 // no `unknown` value ever reaches a `number`/`string`-typed sink (no casts,
 // no `in` operator, no `Object.keys`).
+//
+// A checker can also carry a repair (see withRepair), which the combinators
+// compose so every nested slot of the model is repairable by the same table
+// that checks it. Repairs never mutate either: they return a repaired copy,
+// or the same reference when nothing needed repairing.
 // ---------------------------------------------------------------------------
+
+// Repairs registered per checker. A checker without one repairs to itself.
+const repairs = new WeakMap<Checker, Repair>()
+
+const withRepair = (check: Checker, repair: Repair): Checker => {
+  repairs.set(check, repair)
+
+  return check
+}
+
+const repairFor = (check: Checker, value: unknown): unknown => {
+  const repair = repairs.get(check)
+
+  return repair ? repair(value) : value
+}
+
+const repairArray = (values: unknown[], repair: Repair): unknown[] => {
+  const repaired = values.map(repair)
+
+  return repaired.every((item, i) => item === values[i]) ? values : repaired
+}
+
+const repairRecord = (
+  record: Record<string, unknown>,
+  repairEntry: (key: string, value: unknown) => unknown
+): Record<string, unknown> => {
+  let didRepair = false
+
+  const repaired = Object.fromEntries(
+    Object.entries(record).map(([key, value]) => {
+      const repairedValue = repairEntry(key, value)
+
+      if (repairedValue !== value) didRepair = true
+
+      return [key, repairedValue]
+    })
+  )
+
+  return didRepair ? repaired : record
+}
 
 /** A JSON object: a plain object that is neither an array nor a date. */
 export const isPlainObject = (
@@ -34,6 +81,19 @@ export const isPlainObject = (
 export const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)
 
+// A finite-number model slot. NaN and ±Infinity are the one corruption the
+// game's own arithmetic can produce, and saves keep it: IndexedDB stores
+// NaN as-is and a JSON export turns it into null. Both repair to 0, which
+// is also what the game's arithmetic did with a loaded null (null + n is
+// n), so a save that loaded before still loads with the same values.
+const isFiniteNumberSlot = withRepair(
+  value => isFiniteNumber(value),
+  value =>
+    value === null || (typeof value === 'number' && !Number.isFinite(value))
+      ? 0
+      : value
+)
+
 const isBoolean = (value: unknown): boolean => typeof value === 'boolean'
 
 const isString = (value: unknown): boolean => typeof value === 'string'
@@ -41,10 +101,27 @@ const isString = (value: unknown): boolean => typeof value === 'string'
 const isFunction = (value: unknown): boolean => typeof value === 'function'
 
 /** A `T | null` model member (d.ts writes these `?`/nullable). */
-const isNullable =
-  (check: Checker): Checker =>
-  value =>
-    value === null || check(value)
+const isNullable = (check: Checker): Checker =>
+  withRepair(
+    value => value === null || check(value),
+    value => (value === null ? value : repairFor(check, value))
+  )
+
+// A union of units: the value passes any of the checks, and repairs to the
+// first alternative it is valid as once repaired.
+const isOneOf = (...checks: Checker[]): Checker =>
+  withRepair(
+    value => checks.some(check => check(value)),
+    value => {
+      for (const check of checks) {
+        const repaired = repairFor(check, value)
+
+        if (check(repaired)) return repaired
+      }
+
+      return value
+    }
+  )
 
 // Self-mapped enum consts (KEY: 'KEY'): membership is tested against the
 // value array, not `in` — inherited keys like 'constructor' can never pass.
@@ -53,18 +130,26 @@ const isEnumValue =
   value =>
     typeof value === 'string' && values.includes(value)
 
-const isArrayOf =
-  (check: Checker): Checker =>
-  value =>
-    Array.isArray(value) && value.every(check)
+const isArrayOf = (check: Checker): Checker =>
+  withRepair(
+    value => Array.isArray(value) && value.every(check),
+    value =>
+      Array.isArray(value)
+        ? repairArray(value, item => repairFor(check, item))
+        : value
+  )
 
 // Record members are value-checked, never key-checked: Partial<Record>
 // shapes are key-open by definition, and legacy keys inside a full record
 // are inert (the same tolerance the state-level walk applies).
-const isRecordOf =
-  (check: Checker): Checker =>
-  value =>
-    isPlainObject(value) && Object.values(value).every(check)
+const isRecordOf = (check: Checker): Checker =>
+  withRepair(
+    value => isPlainObject(value) && Object.values(value).every(check),
+    value =>
+      isPlainObject(value)
+        ? repairRecord(value, (_, member) => repairFor(check, member))
+        : value
+  )
 
 // Every `required` member is present and passes; `optional` members pass
 // when present. Nested shapes are checked STRICTLY: a unit is the whole
@@ -82,6 +167,28 @@ const isShapeOf = (
   Object.entries(optional).every(
     ([key, check]) => !(key in value) || check(value[key])
   )
+
+// The checker form of isShapeOf: repairs every present member it knows.
+const shapeOf = (
+  required: Record<string, Checker>,
+  optional: Record<string, Checker> = {}
+): Checker => {
+  // A Map, not an object: a blob key like 'constructor' must not resolve
+  // to an Object.prototype member.
+  const members = new Map(Object.entries({ ...optional, ...required }))
+
+  return withRepair(
+    value => isShapeOf(value, required, optional),
+    value =>
+      isPlainObject(value)
+        ? repairRecord(value, (key, member) => {
+            const check = members.get(key)
+
+            return check === undefined ? member : repairFor(check, member)
+          })
+        : value
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Nested unit checkers (mirrors the nested types in farmhand.d.ts)
@@ -101,151 +208,146 @@ const FOREST_FORAGEABLE_IDS: string[] = ['mushroom', 'acorn']
 
 // plotContent: itemId + fertilizerType are required; the rest are optional
 // (the plot reducers leave most of them unset until they apply).
-const isPlotContent = (value: unknown): boolean =>
-  isShapeOf(
-    value,
-    { itemId: isString, fertilizerType: isEnumValue(FERTILIZER_VALUES) },
-    {
-      daysOld: isFiniteNumber,
-      daysWatered: isFiniteNumber,
-      wasWateredToday: isBoolean,
-      isShoveled: isBoolean,
-      daysUntilClear: isFiniteNumber,
-      oreId: isNullable(isString),
-      lightningStrikesSustained: isFiniteNumber,
-    }
-  )
+const isPlotContent = shapeOf(
+  { itemId: isString, fertilizerType: isEnumValue(FERTILIZER_VALUES) },
+  {
+    daysOld: isFiniteNumberSlot,
+    daysWatered: isFiniteNumberSlot,
+    wasWateredToday: isBoolean,
+    isShoveled: isBoolean,
+    daysUntilClear: isFiniteNumberSlot,
+    oreId: isNullable(isString),
+    lightningStrikesSustained: isFiniteNumberSlot,
+  }
+)
 
 // A field cell is plotContent, or null for unplanted plots (the field
 // runtime fills them with null - createNewField), mirroring the model
 // exactly: `field: (plotContent | null)[][]`.
-const isFieldCell = (value: unknown): boolean =>
-  value === null || isPlotContent(value)
+const isFieldCell = isNullable(isPlotContent)
 
-const isPlantedTree = (value: unknown): boolean =>
-  isShapeOf(
-    value,
-    {
-      daysOld: isFiniteNumber,
-      daysSinceLastHarvest: isFiniteNumber,
-      itemId: isString,
-    },
-    {
-      lifespan: isFiniteNumber,
-      fertilizerType: isEnumValue(FERTILIZER_VALUES),
-      daysGrown: isFiniteNumber,
-    }
-  )
+const isPlantedTree = shapeOf(
+  {
+    daysOld: isFiniteNumberSlot,
+    daysSinceLastHarvest: isFiniteNumberSlot,
+    itemId: isString,
+  },
+  {
+    lifespan: isFiniteNumberSlot,
+    fertilizerType: isEnumValue(FERTILIZER_VALUES),
+    daysGrown: isFiniteNumberSlot,
+  }
+)
 
-const isForestForageable = (value: unknown): boolean =>
-  isShapeOf(value, {
-    daysOld: isFiniteNumber,
-    forageableId: id =>
-      typeof id === 'string' && FOREST_FORAGEABLE_IDS.includes(id),
-  })
+const isForestForageable = shapeOf({
+  daysOld: isFiniteNumberSlot,
+  forageableId: id =>
+    typeof id === 'string' && FOREST_FORAGEABLE_IDS.includes(id),
+})
 
 // A forest cell is a planted tree, a forageable, or null (bushes are an
 // implementation detail, not part of the model): a 2D grid, mirroring the
 // model exactly: `forest: (plantedTree | forestForageable | null)[][]`.
-const isForestCell = (value: unknown): boolean =>
-  value === null || isPlantedTree(value) || isForestForageable(value)
+const isForestCell = isNullable(isOneOf(isPlantedTree, isForestForageable))
 
 // farmhand.cow: all seventeen model members.
-export const isCow = (value: unknown): value is farmhand.cow =>
-  isShapeOf(value, {
-    baseWeight: isFiniteNumber,
-    color: isEnumValue(COW_COLOR_VALUES),
-    daysOld: isFiniteNumber,
-    daysSinceMilking: isFiniteNumber,
-    daysSinceProducingFertilizer: isFiniteNumber,
-    gender: isEnumValue(GENDER_VALUES),
-    happiness: isFiniteNumber,
-    happinessBoostsToday: isFiniteNumber,
-    id: isString,
-    isBred: isBoolean,
-    isUsingHuggingMachine: isBoolean,
-    name: isString,
-    originalOwnerId: isString,
-    ownerId: isString,
-    timesTraded: isFiniteNumber,
-    weightMultiplier: isFiniteNumber,
-    colorsInBloodline: isRecordOf(isBoolean),
-  })
+const cowShape = shapeOf({
+  baseWeight: isFiniteNumberSlot,
+  color: isEnumValue(COW_COLOR_VALUES),
+  daysOld: isFiniteNumberSlot,
+  daysSinceMilking: isFiniteNumberSlot,
+  daysSinceProducingFertilizer: isFiniteNumberSlot,
+  gender: isEnumValue(GENDER_VALUES),
+  happiness: isFiniteNumberSlot,
+  happinessBoostsToday: isFiniteNumberSlot,
+  id: isString,
+  isBred: isBoolean,
+  isUsingHuggingMachine: isBoolean,
+  name: isString,
+  originalOwnerId: isString,
+  ownerId: isString,
+  timesTraded: isFiniteNumberSlot,
+  weightMultiplier: isFiniteNumberSlot,
+  colorsInBloodline: isRecordOf(isBoolean),
+})
+
+export const isCow = (value: unknown): value is farmhand.cow => cowShape(value)
 
 // cowBreedingPen: daysUntilBirth required; the two cow ids are nullable
 // optionals (a valid empty pen carries both as null).
+const cowBreedingPenShape = shapeOf(
+  { daysUntilBirth: isFiniteNumberSlot },
+  {
+    cowId1: isNullable(isString),
+    cowId2: isNullable(isString),
+  }
+)
+
 export const isCowBreedingPen = (
   value: unknown
-): value is farmhand.cowBreedingPen =>
-  isShapeOf(
-    value,
-    { daysUntilBirth: isFiniteNumber },
-    {
-      cowId1: isNullable(isString),
-      cowId2: isNullable(isString),
-    }
-  )
+): value is farmhand.cowBreedingPen => cowBreedingPenShape(value)
 
-const isKeg = (value: unknown): boolean =>
-  isShapeOf(value, {
-    id: isString,
-    itemId: isString,
-    daysUntilMature: isFiniteNumber,
-  })
+const isKeg = shapeOf({
+  id: isString,
+  itemId: isString,
+  daysUntilMature: isFiniteNumberSlot,
+})
 
-const isPriceEvent = (value: unknown): boolean =>
-  isShapeOf(value, { itemId: isString, daysRemaining: isFiniteNumber })
+const isPriceEvent = shapeOf({
+  itemId: isString,
+  daysRemaining: isFiniteNumberSlot,
+})
 
-const isInventoryEntry = (value: unknown): boolean =>
-  isShapeOf(value, { id: isString, quantity: isFiniteNumber })
+const isInventoryEntry = shapeOf({ id: isString, quantity: isFiniteNumberSlot })
 
-const isNotification = (value: unknown): boolean =>
-  isShapeOf(
-    value,
-    {
-      severity: isEnumValue(NOTIFICATION_SEVERITY_VALUES),
-      message: isString,
-    },
-    {
-      onClick: isFunction,
-      actionLabel: isString,
-    }
-  )
-
-const isNotificationLogEntry = (value: unknown): boolean =>
-  isShapeOf(value, {
-    day: isFiniteNumber,
-    notifications: lists =>
-      isShapeOf(lists, {
-        error: isArrayOf(isString),
-        info: isArrayOf(isString),
-        success: isArrayOf(isString),
-        warning: isArrayOf(isString),
-      }),
-  })
-
-const isPeerMessage = (value: unknown): boolean =>
-  isShapeOf(value, {
-    playerId: isString,
+const notificationShape = shapeOf(
+  {
     severity: isEnumValue(NOTIFICATION_SEVERITY_VALUES),
     message: isString,
-  })
+  },
+  {
+    onClick: isFunction,
+    actionLabel: isString,
+  }
+)
 
-const isPeerMetadata = (value: unknown): boolean =>
-  isShapeOf(
-    value,
-    {
-      cowsSold: isRecordOf(isFiniteNumber),
-      cropsHarvested: isRecordOf(isFiniteNumber),
-      dayCount: isFiniteNumber,
-      experience: isFiniteNumber,
-      playerId: isString,
-      money: isFiniteNumber,
-      pendingPeerMessages: isArrayOf(isPeerMessage),
-      version: isString,
-    },
-    { cowOfferedForTrade: isNullable(isCow) }
-  )
+export const isNotification = (
+  value: unknown
+): value is farmhand.notification => notificationShape(value)
+
+const notificationLogEntryShape = shapeOf({
+  day: isFiniteNumberSlot,
+  notifications: shapeOf({
+    error: isArrayOf(isString),
+    info: isArrayOf(isString),
+    success: isArrayOf(isString),
+    warning: isArrayOf(isString),
+  }),
+})
+
+export const isNotificationLogEntry = (
+  value: unknown
+): value is farmhand.notificationLogEntry => notificationLogEntryShape(value)
+
+const isPeerMessage = shapeOf({
+  playerId: isString,
+  severity: isEnumValue(NOTIFICATION_SEVERITY_VALUES),
+  message: isString,
+})
+
+const isPeerMetadata = shapeOf(
+  {
+    cowsSold: isRecordOf(isFiniteNumberSlot),
+    cropsHarvested: isRecordOf(isFiniteNumberSlot),
+    dayCount: isFiniteNumberSlot,
+    experience: isFiniteNumberSlot,
+    playerId: isString,
+    money: isFiniteNumberSlot,
+    pendingPeerMessages: isArrayOf(isPeerMessage),
+    version: isString,
+  },
+  { cowOfferedForTrade: isNullable(cowShape) }
+)
 
 // The wire envelope of farmhandShuffle's serializedMatch. The external
 // match library owns this format, and its persisted form has drifted
@@ -256,27 +358,25 @@ const isPeerMetadata = (value: unknown): boolean =>
 const isSerializedFarmhandShuffleMatch = (value: unknown): boolean =>
   isPlainObject(value)
 
-const isFarmhandShuffle = (value: unknown): boolean =>
-  isShapeOf(
-    value,
-    {
-      isMatchInProgress: isBoolean,
-      wager: isFiniteNumber,
-    },
-    {
-      // The counters and streaks landed after the core match pair, and
-      // pre-shuffle saves have no farmhandShuffle key at all: absence is
-      // tolerated at every level here (the app code already reads these
-      // option-tolerantly), while a PRESENT member of a wrong type still
-      // fails.
-      serializedMatch: isNullable(isSerializedFarmhandShuffleMatch),
-      totalMatchesPlayed: isFiniteNumber,
-      totalWins: isFiniteNumber,
-      totalLosses: isFiniteNumber,
-      currentWinStreak: isFiniteNumber,
-      longestWinStreak: isFiniteNumber,
-    }
-  )
+const isFarmhandShuffle = shapeOf(
+  {
+    isMatchInProgress: isBoolean,
+    wager: isFiniteNumberSlot,
+  },
+  {
+    // The counters and streaks landed after the core match pair, and
+    // pre-shuffle saves have no farmhandShuffle key at all: absence is
+    // tolerated at every level here (the app code already reads these
+    // option-tolerantly), while a PRESENT member of a wrong type still
+    // fails.
+    serializedMatch: isNullable(isSerializedFarmhandShuffleMatch),
+    totalMatchesPlayed: isFiniteNumberSlot,
+    totalWins: isFiniteNumberSlot,
+    totalLosses: isFiniteNumberSlot,
+    currentWinStreak: isFiniteNumberSlot,
+    longestWinStreak: isFiniteNumberSlot,
+  }
+)
 
 // toolLevels: values must be tool-level enum members. Keys are not
 // checked: a Record is key-open at runtime — legacy keys are inert, and
@@ -295,33 +395,33 @@ export const isToolLevels = (
 // the completeness annotation (a mapped type over the closed model — the
 // compiler names any member added to farmhand.d.ts without a checker
 // here), while `stateMemberCheckers` is the runtime walk table: the same
-// checkers plus a string index signature, so keys the closed model doesn't
+// checkers in a Map keyed by any string, so keys the closed model doesn't
 // know (legacy saves) resolve to `undefined` and are skipped instead of
-// crashing the walk. (A single intersection annotation can't do both: a
-// fresh object literal satisfies the named-key side but not the index
-// side.)
+// crashing the walk. A Map rather than an indexed object, so a blob key
+// like '__proto__' or 'constructor' can't resolve to an Object.prototype
+// member and be called as a checker.
 // ---------------------------------------------------------------------------
 
 const isFunctionOrNullOrNull = (value: unknown): boolean =>
   value === null || isFunction(value)
 
 const stateMemberChecks: Record<keyof farmhand.state, Checker> = {
-  activePlayers: isNullable(isFiniteNumber),
+  activePlayers: isNullable(isFiniteNumberSlot),
   allowCustomPeerCowNames: isBoolean,
   cellarInventory: isArrayOf(isKeg),
   currentDialogView: isEnumValue(DIALOG_VIEW_VALUES),
   completedAchievements: isRecordOf(isBoolean),
-  cowBreedingPen: isCowBreedingPen,
-  cowForSale: isCow,
+  cowBreedingPen: cowBreedingPenShape,
+  cowForSale: cowShape,
   cowIdOfferedForTrade: isString,
-  cowsSold: isRecordOf(isFiniteNumber),
-  cowsTraded: isFiniteNumber,
-  cowTradeTimeoutId: isNullable(isFiniteNumber),
-  cowInventory: isArrayOf(isCow),
-  cowColorsPurchased: isRecordOf(isFiniteNumber),
-  cropsHarvested: isRecordOf(isFiniteNumber),
-  dayCount: isFiniteNumber,
-  experience: isFiniteNumber,
+  cowsSold: isRecordOf(isFiniteNumberSlot),
+  cowsTraded: isFiniteNumberSlot,
+  cowTradeTimeoutId: isNullable(isFiniteNumberSlot),
+  cowInventory: isArrayOf(cowShape),
+  cowColorsPurchased: isRecordOf(isFiniteNumberSlot),
+  cropsHarvested: isRecordOf(isFiniteNumberSlot),
+  dayCount: isFiniteNumberSlot,
+  experience: isFiniteNumberSlot,
   farmName: isString,
   farmhandShuffle: isFarmhandShuffle,
   field: isArrayOf(isArrayOf(isFieldCell)),
@@ -333,11 +433,11 @@ const stateMemberChecks: Record<keyof farmhand.state, Checker> = {
   getPeerMetadata: isFunctionOrNullOrNull,
   hasBooted: isBoolean,
   hasProducedRainbowFertilizer: isBoolean,
-  heartbeatTimeoutId: isNullable(isFiniteNumber),
-  historicalDailyLosses: isArrayOf(isFiniteNumber),
-  historicalDailyRevenue: isArrayOf(isFiniteNumber),
-  historicalValueAdjustments: isArrayOf(isRecordOf(isFiniteNumber)),
-  hoveredPlotRangeSize: isFiniteNumber,
+  heartbeatTimeoutId: isNullable(isFiniteNumberSlot),
+  historicalDailyLosses: isArrayOf(isFiniteNumberSlot),
+  historicalDailyRevenue: isArrayOf(isFiniteNumberSlot),
+  historicalValueAdjustments: isArrayOf(isRecordOf(isFiniteNumberSlot)),
+  hoveredPlotRangeSize: isFiniteNumberSlot,
   isChatOpen: isBoolean,
   isCombineEnabled: isBoolean,
   isDialogViewOpen: isBoolean,
@@ -346,41 +446,41 @@ const stateMemberChecks: Record<keyof farmhand.state, Checker> = {
   isAwaitingCowTradeRequest: isBoolean,
   isAwaitingNetworkRequest: isBoolean,
   isWaitingForDayToCompleteIncrementing: isBoolean,
-  itemsSold: isRecordOf(isFiniteNumber),
-  cellarItemsSold: isRecordOf(isFiniteNumber),
-  recipesMade: isRecordOf(isFiniteNumber),
+  itemsSold: isRecordOf(isFiniteNumberSlot),
+  cellarItemsSold: isRecordOf(isFiniteNumberSlot),
+  recipesMade: isRecordOf(isFiniteNumberSlot),
   inventory: isArrayOf(isInventoryEntry),
-  inventoryLimit: isFiniteNumber,
-  latestNotification: isNullable(isNotification),
+  inventoryLimit: isFiniteNumberSlot,
+  latestNotification: isNullable(notificationShape),
   latestPeerMessages: isArrayOf(isPeerMessage),
   learnedRecipes: isRecordOf(isBoolean),
-  loanBalance: isFiniteNumber,
-  loansTakenOut: isFiniteNumber,
-  money: isFiniteNumber,
-  mulchApplied: isRecordOf(isFiniteNumber),
-  newDayNotifications: isArrayOf(isNotification),
-  notificationDuration: isFiniteNumber,
-  notificationLog: isArrayOf(isNotificationLogEntry),
+  loanBalance: isFiniteNumberSlot,
+  loansTakenOut: isFiniteNumberSlot,
+  money: isFiniteNumberSlot,
+  mulchApplied: isRecordOf(isFiniteNumberSlot),
+  newDayNotifications: isArrayOf(notificationShape),
+  notificationDuration: isFiniteNumberSlot,
+  notificationLog: isArrayOf(notificationLogEntryShape),
   peers: isRecordOf(isNullable(isPeerMetadata)),
   peerRoom: () => true,
   pendingPeerMessages: isArrayOf(isPeerMessage),
   playerId: isString,
   priceCrashes: isRecordOf(isPriceEvent),
   priceSurges: isRecordOf(isPriceEvent),
-  purchasedCellar: isFiniteNumber,
-  purchasedCombine: isFiniteNumber,
-  purchasedComposter: isFiniteNumber,
-  purchasedCowPen: isFiniteNumber,
-  purchasedField: isFiniteNumber,
-  purchasedForest: isFiniteNumber,
-  purchasedSmelter: isFiniteNumber,
-  purchasedWoodChipper: isFiniteNumber,
-  profitabilityStreak: isFiniteNumber,
-  record7dayProfitAverage: isFiniteNumber,
-  recordProfitabilityStreak: isFiniteNumber,
-  recordSingleDayProfit: isFiniteNumber,
+  purchasedCellar: isFiniteNumberSlot,
+  purchasedCombine: isFiniteNumberSlot,
+  purchasedComposter: isFiniteNumberSlot,
+  purchasedCowPen: isFiniteNumberSlot,
+  purchasedField: isFiniteNumberSlot,
+  purchasedForest: isFiniteNumberSlot,
+  purchasedSmelter: isFiniteNumberSlot,
+  purchasedWoodChipper: isFiniteNumberSlot,
+  profitabilityStreak: isFiniteNumberSlot,
+  record7dayProfitAverage: isFiniteNumberSlot,
+  recordProfitabilityStreak: isFiniteNumberSlot,
+  recordSingleDayProfit: isFiniteNumberSlot,
   redirect: isString,
-  revenue: isFiniteNumber,
+  revenue: isFiniteNumberSlot,
   room: isString,
   sendCowAccept: isFunctionOrNullOrNull,
   sendCowReject: isFunctionOrNullOrNull,
@@ -392,21 +492,21 @@ const stateMemberChecks: Record<keyof farmhand.state, Checker> = {
   showHomeScreen: isBoolean,
   showNotifications: isBoolean,
   stageFocus: isEnumValue(STAGE_FOCUS_VALUES),
-  todaysLosses: isFiniteNumber,
-  todaysNotifications: isArrayOf(isNotification),
-  todaysPurchases: isRecordOf(isFiniteNumber),
-  todaysRevenue: isFiniteNumber,
-  todaysStartingInventory: isRecordOf(isFiniteNumber),
+  todaysLosses: isFiniteNumberSlot,
+  todaysNotifications: isArrayOf(notificationShape),
+  todaysPurchases: isRecordOf(isFiniteNumberSlot),
+  todaysRevenue: isFiniteNumberSlot,
+  todaysStartingInventory: isRecordOf(isFiniteNumberSlot),
   toolLevels: isToolLevels,
-  treeFruitsHarvested: isRecordOf(isFiniteNumber),
-  treesChopped: isFiniteNumber,
+  treeFruitsHarvested: isRecordOf(isFiniteNumberSlot),
+  treesChopped: isFiniteNumberSlot,
   useAlternateEndDayButtonPosition: isBoolean,
-  valueAdjustments: isRecordOf(isFiniteNumber),
+  valueAdjustments: isRecordOf(isFiniteNumberSlot),
   version: isString,
 }
 
 // The runtime walk table: the same checkers, indexed by any string key.
-const stateMemberCheckers: Record<string, Checker> = { ...stateMemberChecks }
+const stateMemberCheckers = new Map(Object.entries(stateMemberChecks))
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -433,7 +533,7 @@ export const getInvalidStateMembers = (
       continue
     }
 
-    const checker: Checker | undefined = stateMemberCheckers[key]
+    const checker = stateMemberCheckers.get(key)
 
     if (checker !== undefined && !checker(value)) {
       invalid.push(key)
@@ -442,6 +542,23 @@ export const getInvalidStateMembers = (
 
   return invalid
 }
+
+/**
+ * `blob` with every present model member passed through its repair: today,
+ * a NaN/±Infinity (or its JSON image, null) in any finite-number slot of
+ * the model, nested units included, becomes 0. Returns the same reference
+ * when nothing needed repairing, and never mutates `blob`.
+ */
+export const repairStateMembers = (
+  blob: Record<string, unknown>
+): Record<string, unknown> =>
+  repairRecord(blob, (key, value) => {
+    const checker = stateMemberCheckers.get(key)
+
+    return checker === undefined || value === undefined
+      ? value
+      : repairFor(checker, value)
+  })
 
 /**
  * Runtime validation of the full `farmhand.state` model — the guard half

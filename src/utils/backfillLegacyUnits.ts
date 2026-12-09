@@ -2,13 +2,23 @@ import {
   COW_STARTING_WEIGHT_BASE,
   MALE_COW_WEIGHT_MULTIPLIER,
 } from '../constants.js'
-import { cowColors, fertilizerType, genders } from '../enums.js'
+import {
+  cowColors,
+  fertilizerType,
+  genders,
+  notificationSeverity,
+} from '../enums.js'
 
-import { isFiniteNumber, isPlainObject } from './isFarmhandState.js'
+import {
+  isFiniteNumber,
+  isNotification,
+  isNotificationLogEntry,
+  isPlainObject,
+} from './isFarmhandState.js'
 
-// Saves persist nested units (cows, plots) exactly as they were created, so
-// a unit created before a model field existed still lacks that field, and
-// the game has never migrated them. These backfills give such units the
+// Saves persist nested units (cows, plots, notifications) exactly as they
+// were created, so a unit created before a model field existed still lacks
+// that field, and the game has never migrated them. These backfills give such units the
 // value a unit created today would start with, so the strict nested-unit
 // checks in isFarmhandState accept them instead of rejecting a real save.
 // Only absent fields are filled: a present field of the wrong type is left
@@ -108,4 +118,92 @@ export const backfillLegacyField = (value: unknown): unknown => {
   })
 
   return didBackfill ? field : value
+}
+
+const isSameList = (a: unknown[], b: unknown[]): boolean =>
+  a.length === b.length && a.every((item, i) => item === b[i])
+
+/**
+ * A notification in any format the game has persisted: a bare message
+ * string (until May 2020), a message without a severity, or the current
+ * shape. Pre-severity messages become info notifications. Returns null for
+ * anything that isn't a notification.
+ */
+const toNotification = (value: unknown): farmhand.notification | null => {
+  if (isNotification(value)) return value
+
+  if (typeof value === 'string') {
+    return { message: value, severity: notificationSeverity.INFO }
+  }
+
+  if (
+    isPlainObject(value) &&
+    typeof value.message === 'string' &&
+    value.severity === undefined
+  ) {
+    return { message: value.message, severity: notificationSeverity.INFO }
+  }
+
+  return null
+}
+
+/**
+ * newDayNotifications in a legacy format become current notifications.
+ * Entries that aren't notifications at all are dropped: the list only holds
+ * the messages replayed once at boot, so a corrupt entry is not worth
+ * failing the save over.
+ */
+export const backfillLegacyNewDayNotifications = (value: unknown): unknown => {
+  if (!Array.isArray(value)) return value
+
+  const notifications = value.flatMap(entry => {
+    const notification = toNotification(entry)
+
+    return notification ? [notification] : []
+  })
+
+  return isSameList(notifications, value) ? value : notifications
+}
+
+/**
+ * notificationLog entries persisted before May 2020 hold a list of
+ * notifications (in any of the formats above) instead of messages grouped
+ * by severity; the earliest ones are the bare list, with no day. Lists that
+ * carry a day are regrouped by severity. Anything else that isn't a log
+ * entry is dropped: the log is a capped, display-only history, so a corrupt
+ * entry is not worth failing the save over.
+ */
+export const backfillLegacyNotificationLog = (value: unknown): unknown => {
+  if (!Array.isArray(value)) return value
+
+  const entries = value.flatMap(entry => {
+    if (isNotificationLogEntry(entry)) return [entry]
+
+    if (
+      !isPlainObject(entry) ||
+      !isFiniteNumber(entry.day) ||
+      !Array.isArray(entry.notifications)
+    ) {
+      return []
+    }
+
+    const notifications: farmhand.notificationLogEntry['notifications'] = {
+      error: [],
+      info: [],
+      success: [],
+      warning: [],
+    }
+
+    for (const legacyNotification of entry.notifications) {
+      const notification = toNotification(legacyNotification)
+
+      if (notification) {
+        notifications[notification.severity].push(notification.message)
+      }
+    }
+
+    return [{ day: entry.day, notifications }]
+  })
+
+  return isSameList(entries, value) ? value : entries
 }

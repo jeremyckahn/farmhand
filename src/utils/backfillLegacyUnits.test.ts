@@ -4,6 +4,8 @@ import { getCowStub } from '../test-utils/stubs/cowStub.js'
 import {
   backfillLegacyCow,
   backfillLegacyField,
+  backfillLegacyNewDayNotifications,
+  backfillLegacyNotificationLog,
 } from './backfillLegacyUnits.js'
 import { isCow } from './isFarmhandState.js'
 
@@ -132,5 +134,77 @@ describe('backfillLegacyField', () => {
 
   test('returns non-grids untouched', () => {
     expect(backfillLegacyField('garbage')).toBe('garbage')
+  })
+})
+
+describe('backfillLegacyNewDayNotifications', () => {
+  test('returns the same reference when nothing needs backfilling', () => {
+    const notifications = [{ message: 'hi', severity: 'success' }]
+
+    expect(backfillLegacyNewDayNotifications(notifications)).toBe(notifications)
+  })
+
+  test('converts pre-severity notifications and drops non-notifications', () => {
+    expect(
+      backfillLegacyNewDayNotifications([
+        'It rained',
+        { message: 'Crows!' },
+        { message: 'Saved', severity: 'success' },
+        42,
+      ])
+    ).toEqual([
+      { message: 'It rained', severity: 'info' },
+      { message: 'Crows!', severity: 'info' },
+      { message: 'Saved', severity: 'success' },
+    ])
+  })
+})
+
+describe('backfillLegacyNotificationLog', () => {
+  test('returns the same reference when nothing needs backfilling', () => {
+    const log = [
+      {
+        day: 1,
+        notifications: { error: [], info: ['a'], success: [], warning: [] },
+      },
+    ]
+
+    expect(backfillLegacyNotificationLog(log)).toBe(log)
+  })
+
+  test('regroups pre-severity entries and drops entries without a day', () => {
+    expect(
+      backfillLegacyNotificationLog([
+        { day: 3, notifications: ['It rained', { message: 'Crows!' }] },
+        {
+          day: 2,
+          notifications: [
+            { message: 'Oops', severity: 'error' },
+            { message: 'Yay', severity: 'success' },
+          ],
+        },
+        ['a dayless entry'],
+        'garbage',
+      ])
+    ).toEqual([
+      {
+        day: 3,
+        notifications: {
+          error: [],
+          info: ['It rained', 'Crows!'],
+          success: [],
+          warning: [],
+        },
+      },
+      {
+        day: 2,
+        notifications: {
+          error: ['Oops'],
+          info: [],
+          success: ['Yay'],
+          warning: [],
+        },
+      },
+    ])
   })
 })
