@@ -1,6 +1,13 @@
 import { stageFocusType, toolLevel, toolType } from '../enums.js'
 import { STANDARD_VIEW_LIST } from '../constants.js'
 
+import {
+  backfillLegacyCow,
+  backfillLegacyField,
+  backfillLegacyNewDayNotifications,
+  backfillLegacyNotificationLog,
+  repairNonFiniteNumbers,
+} from './backfillLegacyUnits.js'
 import { farmProductsSold } from './farmProductsSold.js'
 import { getLevelEntitlements } from './getLevelEntitlements.js'
 import { levelAchieved } from './levelAchieved.js'
@@ -23,6 +30,16 @@ export const transformStateDataForImport = (
 
   rejectedKeys.forEach(rejectedKey => delete sanitizedState[rejectedKey])
 
+  // NaN/±Infinity anywhere in the save becomes 0 (see
+  // repairNonFiniteNumbers). This runs first so the experience check below
+  // sees a repaired value.
+  sanitizedState = Object.fromEntries(
+    Object.entries(sanitizedState).map(([key, value]) => [
+      key,
+      repairNonFiniteNumbers(value),
+    ])
+  )
+
   if (sanitizedState.experience === 0) {
     sanitizedState.experience = farmProductsSold(sanitizedState.itemsSold || {})
   }
@@ -34,6 +51,62 @@ export const transformStateDataForImport = (
     sanitizedState = {
       ...sanitizedState,
       stageFocus: STANDARD_VIEW_LIST[0],
+    }
+  }
+
+  // NOTE: Legacy data transformation for
+  // https://github.com/jeremyckahn/farmhand/issues/387. This runs before the
+  // cow backfill below, which makes pre-ownership cows the player's.
+  if (sanitizedState.id) {
+    sanitizedState.playerId = sanitizedState.id
+    delete sanitizedState.id
+  }
+
+  // NOTE: Legacy data transformation for cows, plots and notifications
+  // created before some of their model fields existed (see
+  // backfillLegacyUnits.ts).
+  {
+    const { playerId } = sanitizedState
+    const ownerId = typeof playerId === 'string' ? playerId : ''
+
+    if (Array.isArray(sanitizedState.cowInventory)) {
+      sanitizedState.cowInventory = sanitizedState.cowInventory.map(cow =>
+        backfillLegacyCow(cow, ownerId)
+      )
+    }
+
+    if (sanitizedState.cowForSale !== undefined) {
+      const { cowForSale } = sanitizedState
+
+      if (
+        typeof cowForSale === 'object' &&
+        cowForSale !== null &&
+        'id' in cowForSale &&
+        typeof cowForSale.id === 'string'
+      ) {
+        sanitizedState.cowForSale = backfillLegacyCow(cowForSale, '')
+      } else {
+        // Early saves persisted an empty object here. The cow for sale is
+        // regenerated every day, so an unusable one is discarded and both
+        // import paths fall back to the initial state's cow.
+        delete sanitizedState.cowForSale
+      }
+    }
+
+    if (sanitizedState.field !== undefined) {
+      sanitizedState.field = backfillLegacyField(sanitizedState.field)
+    }
+
+    if (sanitizedState.newDayNotifications !== undefined) {
+      sanitizedState.newDayNotifications = backfillLegacyNewDayNotifications(
+        sanitizedState.newDayNotifications
+      )
+    }
+
+    if (sanitizedState.notificationLog !== undefined) {
+      sanitizedState.notificationLog = backfillLegacyNotificationLog(
+        sanitizedState.notificationLog
+      )
     }
   }
 
@@ -69,12 +142,6 @@ export const transformStateDataForImport = (
         daysUntilBirth: -1,
       }
     }
-  }
-
-  // NOTE: Legacy data trasformation for https://github.com/jeremyckahn/farmhand/issues/387
-  if (sanitizedState.id) {
-    sanitizedState.playerId = sanitizedState.id
-    delete sanitizedState.id
   }
 
   // NOTE: Legacy data transformation for saves persisted before the AXE and
