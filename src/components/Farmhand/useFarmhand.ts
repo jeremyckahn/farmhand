@@ -613,26 +613,28 @@ export const useFarmhand = (props: FarmhandProps) => {
 
       if (!isMounted) return
 
-      if (persistedState) {
-        let sanitizedState: farmhand.state
+      // A persisted save that fails state validation must not blank the
+      // app: log it and recover via the fresh-game boot path below
+      // (exactly the no-save boot, which starts day 1), naming the failure
+      // in-app once that boot state has landed - the fresh-state reset
+      // would wipe any notification shown before it (the initial state
+      // holds latestNotification: null).
+      let sanitizedState: farmhand.state | null = null
+      let persistedStateInvalid = false
 
+      if (persistedState) {
         try {
           sanitizedState = transformStateDataForImport({
             ...createInitialState(),
             ...persistedState,
           })
         } catch (error) {
-          // A persisted save that fails state validation must not blank
-          // the app: surface the failure and boot into a fresh game (the
-          // invalid members are named in the error; clearing saved data
-          // recovers).
           console.error(error)
-          boundReducersRef.current.showNotification(
-            'Saved game data was invalid and could not be loaded.',
-            'error'
-          )
-          sanitizedState = createInitialState()
+          persistedStateInvalid = true
         }
+      }
+
+      if (sanitizedState) {
         const { isCombineEnabled, newDayNotifications } = sanitizedState
         const restoredStageFocus =
           getValidatedStageFocusFromHash(sanitizedState)
@@ -672,10 +674,19 @@ export const useFarmhand = (props: FarmhandProps) => {
 
         setState(previous => ({ ...previous, historicalValueAdjustments: [] }))
 
-        boundReducersRef.current.showNotification(
-          LOAN_INCREASED('', STANDARD_LOAN_AMOUNT),
-          'info'
-        )
+        if (persistedStateInvalid) {
+          // A corrupt save recovers as a fresh game: name the failure
+          // instead of the usual new-game loan notice.
+          boundReducersRef.current.showNotification(
+            'Saved game data was invalid and could not be loaded.',
+            'error'
+          )
+        } else {
+          boundReducersRef.current.showNotification(
+            LOAN_INCREASED('', STANDARD_LOAN_AMOUNT),
+            'info'
+          )
+        }
 
         // Reads the unlock-relevant fields off the current (fresh-game)
         // state rather than calling createInitialState() again - that

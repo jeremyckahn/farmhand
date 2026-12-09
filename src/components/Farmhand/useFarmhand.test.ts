@@ -1,4 +1,5 @@
 import { act, fireEvent, waitFor } from '@testing-library/react'
+import localforage from 'localforage'
 
 import { BREAKPOINTS } from '../../constants.js'
 import { farmhandStub } from '../../test-utils/stubs/farmhandStub.js'
@@ -93,5 +94,66 @@ describe('sidebar resize handling', () => {
     await waitFor(() => {
       expect(getIsMenuOpen()).toBe(false)
     })
+  })
+})
+
+describe('boot from persisted state', () => {
+  test('a persisted save that fails state validation surfaces an error notification and boots a fresh game', async () => {
+    // dayCount and money have no repair in the transform, so a save
+    // carrying string values in those number slots fails the validation
+    // guard (mirrors the corruption case in
+    // transformStateDataForImport.test.ts).
+    await localforage.setItem('state', {
+      dayCount: 'a hundred',
+      money: 'a lot',
+    })
+
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await farmhandStub({ localforage })
+
+    // The app must not blank-screen: a fresh game boots.
+    await waitForBoot()
+
+    const state = (window as unknown as { farmhand: { state: farmhand.state } })
+      .farmhand.state
+
+    expect(state.hasBooted).toBe(true)
+    // The failure must be loud and named in the app, not console-only:
+    // the error notification survives the fresh-state reset and the
+    // invalid members are logged.
+    expect(state.latestNotification).toMatchObject({
+      message: 'Saved game data was invalid and could not be loaded.',
+      severity: 'error',
+    })
+    expect(state.todaysNotifications).toContainEqual(
+      expect.objectContaining({
+        message: 'Saved game data was invalid and could not be loaded.',
+        severity: 'error',
+      })
+    )
+    expect(consoleError).toHaveBeenCalled()
+    // The corrupted members are gone: the booted state is a fresh game.
+    expect(typeof state.dayCount).toBe('number')
+    expect(typeof state.money).toBe('number')
+
+    consoleError.mockRestore()
+  })
+
+  test('a persisted save that passes state validation restores without any error notification', async () => {
+    // dayCount 1 (a save made after day one) so the booted game renders
+    // the same 'Day 1' marker waitForBoot() looks for.
+    await localforage.setItem('state', { farmName: 'Test Farm', dayCount: 1 })
+
+    await farmhandStub({ localforage })
+
+    await waitForBoot()
+
+    const state = (window as unknown as { farmhand: { state: farmhand.state } })
+      .farmhand.state
+
+    expect(state.hasBooted).toBe(true)
+    expect(state.farmName).toBe('Test Farm')
+    expect(state.latestNotification).toBeNull()
   })
 })
