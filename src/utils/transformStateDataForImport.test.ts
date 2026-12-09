@@ -1,5 +1,5 @@
 import { carrot } from '../data/items.js'
-import { toolLevel, toolType } from '../enums.js'
+import { fertilizerType, toolLevel, toolType } from '../enums.js'
 import { getCowStub } from '../test-utils/stubs/cowStub.js'
 
 import { transformStateDataForImport } from './transformStateDataForImport.js'
@@ -297,10 +297,99 @@ describe('transformStateDataForImport', () => {
   })
 
   test('throws naming the member when a nested unit is malformed', () => {
-    state.cowForSale = { id: 'not-a-full-cow' } as any
+    state.cellarInventory = [{ id: 'not-a-full-keg' }] as any
 
     expect(() => transformStateDataForImport(state as any)).toThrow(
-      /cowForSale/
+      /cellarInventory/
     )
+  })
+
+  test('discards an unusable cowForSale instead of failing the import', () => {
+    state.cowForSale = { id: 'not-a-full-cow' } as any
+
+    const sanitizedState = transformStateDataForImport(state as any)
+
+    expect(sanitizedState).not.toHaveProperty('cowForSale')
+  })
+
+  test('does not mutate its input', () => {
+    const input = { ...state, id: 'legacy-player-id' }
+    const snapshot = structuredClone(input)
+
+    transformStateDataForImport(input)
+
+    expect(input).toEqual(snapshot)
+  })
+
+  describe('saves with units that predate model fields', () => {
+    const getLegacyCow = (id: string) => {
+      const { timesTraded, originalOwnerId, ownerId, ...legacyCow } =
+        getCowStub({ id })
+
+      return legacyCow
+    }
+
+    test('keeps cows that predate cow trading, owned by the player', () => {
+      state.playerId = 'player'
+      state.cowInventory = [
+        getLegacyCow('old'),
+        getCowStub({ id: 'new' }),
+      ] as any
+
+      const sanitizedState = transformStateDataForImport(state as any)
+
+      expect(sanitizedState.cowInventory.map(({ id }) => id)).toEqual([
+        'old',
+        'new',
+      ])
+      expect(sanitizedState.cowInventory[0]).toMatchObject({
+        ownerId: 'player',
+        originalOwnerId: 'player',
+        timesTraded: 0,
+      })
+    })
+
+    test('assigns pre-rename players their legacy id as cow owner', () => {
+      ;(state as any).id = 'legacy-player-id'
+      state.cowInventory = [getLegacyCow('old')] as any
+
+      const sanitizedState = transformStateDataForImport(state as any)
+
+      expect(sanitizedState.cowInventory[0].ownerId).toBe('legacy-player-id')
+    })
+
+    test('keeps a breeding pen holding a cow that predates cow trading', () => {
+      const cowBreedingPen = { cowId1: 'old', cowId2: 'b', daysUntilBirth: 3 }
+
+      state.cowInventory = [getLegacyCow('old'), getCowStub({ id: 'b' })] as any
+      state.cowBreedingPen = cowBreedingPen
+
+      const sanitizedState = transformStateDataForImport(state as any)
+
+      expect(sanitizedState.cowBreedingPen).toEqual(cowBreedingPen)
+    })
+
+    test('backfills a cowForSale that predates cow trading as unowned', () => {
+      state.cowForSale = getLegacyCow('for-sale') as any
+
+      const sanitizedState = transformStateDataForImport(state as any)
+
+      expect(sanitizedState.cowForSale).toMatchObject({
+        id: 'for-sale',
+        ownerId: '',
+        originalOwnerId: '',
+      })
+    })
+
+    test('accepts plots planted before fertilizerType existed', () => {
+      state.field = [[{ itemId: 'carrot', isFertilized: true }, null]] as any
+
+      const sanitizedState = transformStateDataForImport(state as any)
+
+      expect(sanitizedState.field[0][0]).toMatchObject({
+        itemId: 'carrot',
+        fertilizerType: fertilizerType.STANDARD,
+      })
+    })
   })
 })

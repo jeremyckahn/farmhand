@@ -32,6 +32,7 @@ const mockLocalForageInstance = {
   clear: vitest.fn(async () => {
     localForageStore.clear()
   }),
+  keys: vitest.fn(async () => [...localForageStore.keys()]),
   config: vitest.fn(),
   ready: vitest.fn(async () => {}),
 }
@@ -53,6 +54,7 @@ vitest.mock('localforage', () => {
       clear: vitest.fn(async () => {
         localForageStore.clear()
       }),
+      keys: vitest.fn(async () => [...localForageStore.keys()]),
       config: vitest.fn(),
       ready: vitest.fn(async () => {}),
     },

@@ -17,6 +17,8 @@ export const COW_SOLD_TOOLTIP_TEXT =
   'This figure only includes cows you were not the original owner for.'
 export const DATA_DELETED = 'Your local game data has been deleted.'
 export const INVALID_DATA_PROVIDED = 'Invalid Farmhand data provided.'
+export const INVALID_SAVED_STATE =
+  'Saved game data was invalid and could not be loaded. A backup copy of it was kept in browser storage.'
 export const UPDATE_AVAILABLE =
   "A game update is available! Reload to see what's new."
 export const SERVER_ERROR =

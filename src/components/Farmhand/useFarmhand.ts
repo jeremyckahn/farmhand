@@ -10,6 +10,7 @@ import { randomNumberService } from '../../common/services/randomNumber.js'
 import {
   DEFAULT_ROOM,
   INITIAL_STORAGE_LIMIT,
+  INVALID_STATE_BACKUP_KEY_PREFIX,
   NOTIFICATION_DURATION_DEFAULT,
   STAGE_TITLE_MAP,
   STANDARD_LOAN_AMOUNT,
@@ -24,7 +25,7 @@ import {
   toolType,
 } from '../../enums.js'
 import { getData, postData } from '../../fetch-utils.js'
-import { PROGRESS_SAVED_MESSAGE } from '../../strings.js'
+import { INVALID_SAVED_STATE, PROGRESS_SAVED_MESSAGE } from '../../strings.js'
 import { LOAN_INCREASED } from '../../templates.js'
 import { createNewField } from '../../utils/createNewField.js'
 import { createNewForest } from '../../utils/createNewForest.js'
@@ -619,6 +620,11 @@ export const useFarmhand = (props: FarmhandProps) => {
       // in-app once that boot state has landed - the fresh-state reset
       // would wipe any notification shown before it (the initial state
       // holds latestNotification: null).
+      //
+      // The fresh game persists itself over the 'state' key as soon as its
+      // first day is processed, so the rejected save is copied to its own
+      // key first: a validation false positive must never destroy a
+      // player's game.
       let sanitizedState: farmhand.state | null = null
       let persistedStateInvalid = false
 
@@ -631,6 +637,17 @@ export const useFarmhand = (props: FarmhandProps) => {
         } catch (error) {
           console.error(error)
           persistedStateInvalid = true
+
+          try {
+            await props.localforage?.setItem(
+              `${INVALID_STATE_BACKUP_KEY_PREFIX}${new Date().toISOString()}`,
+              persistedState
+            )
+          } catch (backupError) {
+            console.error(backupError)
+          }
+
+          if (!isMounted) return
         }
       }
 
@@ -678,7 +695,7 @@ export const useFarmhand = (props: FarmhandProps) => {
           // A corrupt save recovers as a fresh game: name the failure
           // instead of the usual new-game loan notice.
           boundReducersRef.current.showNotification(
-            'Saved game data was invalid and could not be loaded.',
+            INVALID_SAVED_STATE,
             'error'
           )
         } else {

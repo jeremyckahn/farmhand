@@ -1,7 +1,11 @@
 import { act, fireEvent, waitFor } from '@testing-library/react'
 import localforage from 'localforage'
 
-import { BREAKPOINTS } from '../../constants.js'
+import {
+  BREAKPOINTS,
+  INVALID_STATE_BACKUP_KEY_PREFIX,
+} from '../../constants.js'
+import { INVALID_SAVED_STATE } from '../../strings.js'
 import { farmhandStub } from '../../test-utils/stubs/farmhandStub.js'
 import { waitForBoot } from '../../test-utils/ui.js'
 
@@ -103,10 +107,9 @@ describe('boot from persisted state', () => {
     // carrying string values in those number slots fails the validation
     // guard (mirrors the corruption case in
     // transformStateDataForImport.test.ts).
-    await localforage.setItem('state', {
-      dayCount: 'a hundred',
-      money: 'a lot',
-    })
+    const invalidSave = { dayCount: 'a hundred', money: 'a lot' }
+
+    await localforage.setItem('state', invalidSave)
 
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -123,12 +126,12 @@ describe('boot from persisted state', () => {
     // the error notification survives the fresh-state reset and the
     // invalid members are logged.
     expect(state.latestNotification).toMatchObject({
-      message: 'Saved game data was invalid and could not be loaded.',
+      message: INVALID_SAVED_STATE,
       severity: 'error',
     })
     expect(state.todaysNotifications).toContainEqual(
       expect.objectContaining({
-        message: 'Saved game data was invalid and could not be loaded.',
+        message: INVALID_SAVED_STATE,
         severity: 'error',
       })
     )
@@ -136,6 +139,15 @@ describe('boot from persisted state', () => {
     // The corrupted members are gone: the booted state is a fresh game.
     expect(typeof state.dayCount).toBe('number')
     expect(typeof state.money).toBe('number')
+
+    // The rejected save survives under its own key: the fresh game takes
+    // over the 'state' key, so it must not be the only copy.
+    const backupKeys = (await localforage.keys()).filter(key =>
+      key.startsWith(INVALID_STATE_BACKUP_KEY_PREFIX)
+    )
+
+    expect(backupKeys).toHaveLength(1)
+    expect(await localforage.getItem(backupKeys[0])).toEqual(invalidSave)
 
     consoleError.mockRestore()
   })

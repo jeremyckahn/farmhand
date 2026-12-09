@@ -11,6 +11,10 @@ import {
   isToolLevels,
 } from './isFarmhandState.js'
 
+import {
+  backfillLegacyCow,
+  backfillLegacyField,
+} from './backfillLegacyUnits.js'
 import { farmProductsSold } from './farmProductsSold.js'
 import { getLevelEntitlements } from './getLevelEntitlements.js'
 import { levelAchieved } from './levelAchieved.js'
@@ -40,7 +44,10 @@ export const transformStateDataForImport = (state: unknown): farmhand.state => {
     )
   }
 
-  let sanitizedState = state
+  // A shallow copy, so the deletes and reassignments below never touch the
+  // caller's object (the boot path keeps the raw save as a backup if this
+  // throws).
+  let sanitizedState = { ...state }
 
   const rejectedKeys = ['version']
 
@@ -60,6 +67,50 @@ export const transformStateDataForImport = (state: unknown): farmhand.state => {
     sanitizedState = {
       ...sanitizedState,
       stageFocus: STANDARD_VIEW_LIST[0],
+    }
+  }
+
+  // NOTE: Legacy data transformation for
+  // https://github.com/jeremyckahn/farmhand/issues/387 (the id → playerId
+  // rename): pre-rename saves persist `id` and no playerId, so migrate the
+  // original id and a returning player keeps their identity. A non-string
+  // `id` is left inert: migrating it would fail the guard's string check
+  // on playerId.
+  if (typeof sanitizedState.id === 'string' && sanitizedState.id) {
+    sanitizedState.playerId = sanitizedState.id
+    delete sanitizedState.id
+  }
+
+  // NOTE: Legacy data transformation for cows and plots created before some
+  // of their model fields existed (see backfillLegacyUnits.ts). This runs
+  // before the cow filtering below so a real cow that merely predates a
+  // field is upgraded rather than dropped.
+  {
+    const playerId = sanitizedState.playerId
+    const ownerId = typeof playerId === 'string' ? playerId : ''
+
+    if (Array.isArray(sanitizedState.cowInventory)) {
+      sanitizedState.cowInventory = sanitizedState.cowInventory.map(cow =>
+        backfillLegacyCow(cow, ownerId)
+      )
+    }
+
+    if (sanitizedState.cowForSale !== undefined) {
+      const cowForSale = backfillLegacyCow(sanitizedState.cowForSale, '')
+
+      if (isCow(cowForSale)) {
+        sanitizedState.cowForSale = cowForSale
+      } else {
+        // The cow for sale is regenerated every day and isn't the player's
+        // property, so an unusable one is discarded (both import paths then
+        // fall back to the initial state's cow) rather than failing the
+        // whole save.
+        delete sanitizedState.cowForSale
+      }
+    }
+
+    if (sanitizedState.field !== undefined) {
+      sanitizedState.field = backfillLegacyField(sanitizedState.field)
     }
   }
 
@@ -125,17 +176,19 @@ export const transformStateDataForImport = (state: unknown): farmhand.state => {
     }
   }
 
-  // NOTE: Legacy data transformation for
-  // https://github.com/jeremyckahn/farmhand/issues/387 (the id → playerId
-  // rename): pre-rename saves persist `id` and no playerId, so migrate the
-  // original id and a returning player keeps their identity. A non-string
-  // `id` is left inert: migrating it would fail the guard's string check
-  // on playerId.
-  if (typeof sanitizedState.id === 'string' && sanitizedState.id) {
-    sanitizedState.playerId = sanitizedState.id
-    delete sanitizedState.id
-  }
-
+  // NOTE: Legacy data transformation for saves persisted before the AXE and
+  // PICKER_POLE tools were added. toolLevels is merged as a whole object on
+  // import (see useFarmhand.ts), so an old save's toolLevels has no key at
+  // all for a newly-added tool rather than an explicit UNAVAILABLE -
+  // leaving Toolbelt.tsx unable to resolve a tool image for it and
+  // crashing on tool.level.toLowerCase().
+  //
+  // A save whose player is already past the level that unlocks a tool (see
+  // levels.ts) never gets another chance to unlock it retroactively -
+  // processLevelUp only fires on a *new* level-up crossing that threshold,
+  // not on load - so backfill straight to DEFAULT for those players rather
+  // than leaving them permanently locked out of a tool they should already
+  // have.
   const experience = sanitizedState.experience
 
   for (const backfilledToolType of [toolType.AXE, toolType.PICKER_POLE]) {

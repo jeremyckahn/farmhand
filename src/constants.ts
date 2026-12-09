@@ -185,6 +185,12 @@ export const RECIPE_INGREDIENT_VALUE_MULTIPLIER = 1.25
 
 export const I_AM_RICH_BONUSES = [0.05, 0.1, 0.25]
 
+/**
+ * Prefix of the storage key a persisted save that fails validation at boot is
+ * copied to (suffixed with an ISO timestamp) before the fresh game replaces it.
+ */
+export const INVALID_STATE_BACKUP_KEY_PREFIX = 'invalidStateBackup:'
+
 export const PERSISTED_STATE_KEYS = [
   'allowCustomPeerCowNames',
   'cellarInventory',
