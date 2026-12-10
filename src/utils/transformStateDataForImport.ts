@@ -4,6 +4,7 @@ import { STANDARD_VIEW_LIST } from '../constants.js'
 import { farmProductsSold } from './farmProductsSold.js'
 import { getLevelEntitlements } from './getLevelEntitlements.js'
 import { levelAchieved } from './levelAchieved.js'
+import { repairNonFiniteNumbers } from './repairNonFiniteNumbers.js'
 
 export const transformStateDataForImport = (
   state: farmhand.state
@@ -22,6 +23,16 @@ export const transformStateDataForImport = (
   const rejectedKeys = ['version']
 
   rejectedKeys.forEach(rejectedKey => delete sanitizedState[rejectedKey])
+
+  // NaN/±Infinity anywhere in the save becomes 0 (see
+  // repairNonFiniteNumbers). This runs first so the experience check below
+  // sees a repaired value.
+  sanitizedState = Object.fromEntries(
+    Object.entries(sanitizedState).map(([key, value]) => [
+      key,
+      repairNonFiniteNumbers(value),
+    ])
+  )
 
   if (sanitizedState.experience === 0) {
     sanitizedState.experience = farmProductsSold(sanitizedState.itemsSold || {})

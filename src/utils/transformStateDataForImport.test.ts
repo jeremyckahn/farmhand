@@ -230,4 +230,17 @@ describe('transformStateDataForImport', () => {
 
     expect(sanitizedState.toolLevels).toEqual(state.toolLevels)
   })
+
+  test('repairs a NaN money balance to 0', () => {
+    state.money = NaN
+
+    expect(transformStateDataForImport(state as any).money).toBe(0)
+  })
+
+  test('recomputes a NaN experience from itemsSold', () => {
+    state.experience = NaN
+    state.itemsSold = { carrot: 5 }
+
+    expect(transformStateDataForImport(state as any).experience).toBe(5)
+  })
 })
