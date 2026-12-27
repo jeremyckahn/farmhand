@@ -10,7 +10,10 @@ import { items, wines } from '../../img/index.js'
 import { cellarService } from '../../services/cellar.js'
 import { wineService } from '../../services/wine.js'
 import { getKegDisplayName } from '../../utils/getKegDisplayName.js'
-import { getKegSpoilageLabel } from '../../utils/getKegSpoilageLabel.js'
+import {
+  getKegSpoilageLabel,
+  type KegSpoilageLabel,
+} from '../../utils/getKegSpoilageLabel.js'
 import { getKegSpoilageRate } from '../../utils/getKegSpoilageRate.js'
 import { getKegValue } from '../../utils/getKegValue.js'
 import { getSalePriceMultiplier } from '../../utils/getSalePriceMultiplier.js'
@@ -18,16 +21,13 @@ import { moneyString } from '../../utils/moneyString.js'
 import AnimatedNumber from '../AnimatedNumber/index.js'
 import FarmhandContext from '../Farmhand/Farmhand.context.js'
 
-const spoilageLabelColor: Record<
-  string,
-  'success' | 'info' | 'warning' | 'error'
-> = {
-  'very low': 'success',
-  low: 'info',
-  medium: 'warning',
-  high: 'error',
-  'very high': 'error',
-}
+const spoilageLabelColor = {
+  'very low': 'success.main',
+  low: 'info.main',
+  medium: 'warning.main',
+  high: 'error.main',
+  'very high': 'error.main',
+} satisfies Record<KegSpoilageLabel, string>
 
 export function Keg({ keg }: { keg: farmhand.keg }) {
   const {
@@ -101,6 +101,7 @@ export function Keg({ keg }: { keg: farmhand.keg }) {
                     Spoilage risk:{' '}
                     <Typography
                       component="span"
+                      variant="inherit"
                       color={spoilageLabelColor[spoilageLabel]}
                       sx={
                         spoilageLabel === 'very high'

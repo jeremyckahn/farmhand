@@ -15,10 +15,10 @@ export type KegSpoilageLabel =
 export const getKegSpoilageLabel = (spoilageRate: number): KegSpoilageLabel => {
   const daysPastReady = Math.round(spoilageRate / KEG_SPOILAGE_RATE_MULTIPLIER)
 
-  if (daysPastReady < 10) return 'very low'
-  if (daysPastReady < 30) return 'low'
-  if (daysPastReady < 60) return 'medium'
-  if (daysPastReady < 120) return 'high'
+  if (daysPastReady < 5) return 'very low'
+  if (daysPastReady < 10) return 'low'
+  if (daysPastReady < 20) return 'medium'
+  if (daysPastReady < 40) return 'high'
 
   return 'very high'
 }
