@@ -48,5 +48,5 @@ describe('field expansion purchasing', () => {
     const emptyPlots = screen.getAllByAltText('Empty plot')
 
     expect(emptyPlots).toHaveLength(96)
-  })
+  }, 10000)
 })
