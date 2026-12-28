@@ -352,3 +352,18 @@ export type valueAdjustmentStream = `valueAdjustment:${string}`
 
 export type randomStream =
   (typeof randomStream)[keyof typeof randomStream] | valueAdjustmentStream
+
+/**
+ * @property farmhand.module:enums.kegSpoilageLabel
+ * @enum
+ */
+export const kegSpoilageLabel = {
+  VERY_LOW: 'very low',
+  LOW: 'low',
+  MEDIUM: 'medium',
+  HIGH: 'high',
+  VERY_HIGH: 'very high',
+} as const
+
+export type kegSpoilageLabel =
+  (typeof kegSpoilageLabel)[keyof typeof kegSpoilageLabel]

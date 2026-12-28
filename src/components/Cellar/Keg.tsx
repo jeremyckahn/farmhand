@@ -2,18 +2,17 @@ import Button from '@mui/material/Button/index.js'
 import Card from '@mui/material/Card/index.js'
 import CardActions from '@mui/material/CardActions/index.js'
 import CardHeader from '@mui/material/CardHeader/index.js'
+import type { Theme } from '@mui/material/styles/index.js'
 import Typography from '@mui/material/Typography/index.js'
 import { useContext } from 'react'
 
 import { itemsMap } from '../../data/maps.js'
+import { kegSpoilageLabel } from '../../enums.js'
 import { items, wines } from '../../img/index.js'
 import { cellarService } from '../../services/cellar.js'
 import { wineService } from '../../services/wine.js'
 import { getKegDisplayName } from '../../utils/getKegDisplayName.js'
-import {
-  getKegSpoilageLabel,
-  type KegSpoilageLabel,
-} from '../../utils/getKegSpoilageLabel.js'
+import { getKegSpoilageLabel } from '../../utils/getKegSpoilageLabel.js'
 import { getKegSpoilageRate } from '../../utils/getKegSpoilageRate.js'
 import { getKegValue } from '../../utils/getKegValue.js'
 import { getSalePriceMultiplier } from '../../utils/getSalePriceMultiplier.js'
@@ -22,12 +21,12 @@ import AnimatedNumber from '../AnimatedNumber/index.js'
 import FarmhandContext from '../Farmhand/Farmhand.context.js'
 
 const spoilageLabelColor = {
-  'very low': 'success.main',
-  low: 'info.main',
-  medium: 'warning.main',
-  high: 'error.main',
-  'very high': 'error.main',
-} satisfies Record<KegSpoilageLabel, string>
+  [kegSpoilageLabel.VERY_LOW]: ({ palette }) => palette.success.main,
+  [kegSpoilageLabel.LOW]: ({ palette }) => palette.info.main,
+  [kegSpoilageLabel.MEDIUM]: ({ palette }) => palette.warning.main,
+  [kegSpoilageLabel.HIGH]: ({ palette }) => palette.error.main,
+  [kegSpoilageLabel.VERY_HIGH]: ({ palette }) => palette.error.main,
+} satisfies Record<kegSpoilageLabel, (theme: Theme) => string>
 
 export function Keg({ keg }: { keg: farmhand.keg }) {
   const {
@@ -102,12 +101,13 @@ export function Keg({ keg }: { keg: farmhand.keg }) {
                     <Typography
                       component="span"
                       variant="inherit"
-                      color={spoilageLabelColor[spoilageLabel]}
-                      sx={
-                        spoilageLabel === 'very high'
-                          ? { fontWeight: 'bold' }
-                          : undefined
-                      }
+                      sx={{
+                        color: spoilageLabelColor[spoilageLabel],
+                        fontWeight:
+                          spoilageLabel === kegSpoilageLabel.VERY_HIGH
+                            ? 'bold'
+                            : undefined,
+                      }}
                     >
                       {spoilageLabel}
                     </Typography>
