@@ -1,4 +1,8 @@
-import { cropLifeStage, fertilizerType } from '../../enums.js'
+import {
+  cropLifeStage,
+  fertilizerType,
+  notificationSeverity,
+} from '../../enums.js'
 import { FERTILIZER_BONUS } from '../../constants.js'
 import { itemsMap } from '../../data/maps.js'
 import { getFruitLifeStage } from '../../utils/getFruitLifeStage.js'
@@ -77,7 +81,7 @@ export const processForest = (state: farmhand.state): farmhand.state => {
   if (Object.keys(fruitReady).length) {
     newDayNotifications.push({
       message: FRUIT_READY_TO_HARVEST('', fruitReady),
-      severity: 'success',
+      severity: notificationSeverity.SUCCESS,
     })
   }
 

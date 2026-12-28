@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { NOTIFICATION_LOG_SIZE } from '../../constants.js'
 import { testState } from '../../test-utils/index.js'
 
@@ -8,7 +9,9 @@ describe('rotateNotificationLogs', () => {
     const { notificationLog } = rotateNotificationLogs(
       testState({
         dayCount: 1,
-        newDayNotifications: [{ message: 'b', severity: 'info' }],
+        newDayNotifications: [
+          { message: 'b', severity: notificationSeverity.INFO },
+        ],
         notificationLog: [
           {
             day: 0,
@@ -49,7 +52,9 @@ describe('rotateNotificationLogs', () => {
     const { notificationLog } = rotateNotificationLogs(
       testState({
         dayCount: 50,
-        newDayNotifications: [{ message: 'new log', severity: 'info' }],
+        newDayNotifications: [
+          { message: 'new log', severity: notificationSeverity.INFO },
+        ],
         notificationLog: new Array(NOTIFICATION_LOG_SIZE).fill({
           day: 1,
           notifications: {

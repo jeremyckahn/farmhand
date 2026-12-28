@@ -18,10 +18,11 @@ import { scarecrow } from '../../data/items.js'
 import {
   dialogView,
   fieldMode,
-  randomStream,
+  randomStreamName,
   stageFocusType,
   toolLevel,
   toolType,
+  notificationSeverity,
 } from '../../enums.js'
 import { getData, postData } from '../../fetch-utils.js'
 import { PROGRESS_SAVED_MESSAGE } from '../../strings.js'
@@ -371,7 +372,7 @@ export const useFarmhand = (props: FarmhandProps) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const instanceProxy = useMemo(
     () => ({
-      queueRandomNumbers: (stream: randomStream, numbers: number[]) =>
+      queueRandomNumbers: (stream: randomStreamName, numbers: number[]) =>
         randomNumberService.queueRandomNumbers(stream, numbers),
       state,
       props,
@@ -753,7 +754,12 @@ export const useFarmhand = (props: FarmhandProps) => {
           .concat(
             isFirstDay
               ? []
-              : [{ message: PROGRESS_SAVED_MESSAGE, severity: 'info' }]
+              : [
+                  {
+                    message: PROGRESS_SAVED_MESSAGE,
+                    severity: notificationSeverity.INFO,
+                  },
+                ]
           )
           .forEach(({ message, severity }) =>
             // NOTE: Deferred via setTimeout (matching the boot-restore

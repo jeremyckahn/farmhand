@@ -4,7 +4,7 @@ import { MAX_PENDING_PEER_MESSAGES } from '../../constants.js'
 export const prependPendingPeerMessage = (
   state: farmhand.state,
   message: string,
-  severity: notificationSeverity = 'info'
+  severity: notificationSeverity = notificationSeverity.INFO
 ): farmhand.state => {
   return {
     ...state,

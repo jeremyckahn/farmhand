@@ -1,4 +1,4 @@
-import { toolType } from '../../enums.js'
+import { toolType, notificationSeverity } from '../../enums.js'
 import { levels } from '../../data/levels.js'
 import { levelAchieved } from '../../utils/levelAchieved.js'
 import { getRandomLevelUpReward } from '../../utils/getRandomLevelUpReward.js'
@@ -62,7 +62,7 @@ export const processLevelUp = (
     state = showNotification(
       state,
       LEVEL_GAINED_NOTIFICATION('', i, randomCropSeed),
-      'success'
+      notificationSeverity.SUCCESS
     )
   }
 

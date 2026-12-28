@@ -1,5 +1,7 @@
 import { useCallback } from 'react'
 
+import { notificationSeverity } from '../../../enums.js'
+
 import * as reducers from '../../../game-logic/reducers/index.js'
 import { endpoints } from '../../../config.js'
 import { postData } from '../../../fetch-utils.js'
@@ -67,7 +69,7 @@ export const useFarmhandDayAdvancement = (
         if (Object.keys(positions).length) {
           serverMessages.push({
             message: POSITIONS_POSTED_NOTIFICATION('', 'You', positions),
-            severity: 'info',
+            severity: notificationSeverity.INFO,
           })
 
           broadcastedPositionMessage = POSITIONS_POSTED_NOTIFICATION(
@@ -77,7 +79,10 @@ export const useFarmhandDayAdvancement = (
           )
         }
       } catch (e) {
-        serverMessages.push({ message: SERVER_ERROR, severity: 'error' })
+        serverMessages.push({
+          message: SERVER_ERROR,
+          severity: notificationSeverity.ERROR,
+        })
 
         setState(previous => ({
           ...previous,

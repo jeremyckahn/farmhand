@@ -77,7 +77,7 @@ declare namespace farmhand {
   }
 
   interface grape extends cropVariety {
-    cropFamily: 'GRAPE'
+    cropFamily: import('./enums.js').cropFamily.GRAPE
     variety: import('./enums.js').grapeVariety
     wineId: string
   }

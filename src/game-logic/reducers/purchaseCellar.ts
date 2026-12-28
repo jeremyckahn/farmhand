@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { moneyTotal } from '../../utils/moneyTotal.js'
 import { EXPERIENCE_VALUES, PURCHASEABLE_CELLARS } from '../../constants.js'
 
@@ -24,7 +25,11 @@ export const purchaseCellar = (
 
   const { price, space } = cellarData
 
-  state = showNotification(state, CELLAR_PURCHASED('', space), 'success')
+  state = showNotification(
+    state,
+    CELLAR_PURCHASED('', space),
+    notificationSeverity.SUCCESS
+  )
 
   const experienceEarned =
     cellarId > 1

@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { COW_WEIGHT_MULTIPLIER_MINIMUM } from '../../constants.js'
 import { COW_ATTRITION_MESSAGE } from '../../templates.js'
 
@@ -18,7 +19,7 @@ export const processCowAttrition = (state: farmhand.state): farmhand.state => {
 
       newDayNotifications.push({
         message: COW_ATTRITION_MESSAGE('', cow),
-        severity: 'error',
+        severity: notificationSeverity.ERROR,
       })
     }
   }

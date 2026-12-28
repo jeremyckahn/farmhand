@@ -1,6 +1,6 @@
 import { MAX_LATEST_PEER_MESSAGES } from '../../constants.js'
 import { NEW_COW_OFFERED_FOR_TRADE } from '../../templates.js'
-import { dialogView } from '../../enums.js'
+import { dialogView, notificationSeverity } from '../../enums.js'
 
 import { showNotification } from './showNotification.js'
 
@@ -32,7 +32,7 @@ export const updatePeer = (
     state = showNotification(
       state,
       NEW_COW_OFFERED_FOR_TRADE`${peerMetadata}`,
-      'info',
+      notificationSeverity.INFO,
       () => {
         farmhand.openDialogView(dialogView.ONLINE_PEERS)
       }

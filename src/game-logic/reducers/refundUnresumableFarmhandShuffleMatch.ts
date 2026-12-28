@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { moneyTotal } from '../../utils/moneyTotal.js'
 
 import { showNotification } from './showNotification.js'
@@ -34,6 +35,6 @@ export const refundUnresumableFarmhandShuffleMatch = (
   return showNotification(
     state,
     "Your Farmhand Shuffle match couldn't be resumed after an update - your wager was refunded.",
-    'warning'
+    notificationSeverity.WARNING
   )
 }

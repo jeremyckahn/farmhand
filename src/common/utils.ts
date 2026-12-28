@@ -1,5 +1,5 @@
 import { itemsMap } from '../data/maps.js'
-import { randomStream } from '../enums.js'
+import { randomStreamName } from '../enums.js'
 import { getValueAdjustmentStream } from '../utils/getValueAdjustmentStream.js'
 
 import { randomNumberService } from './services/randomNumber.ts'
@@ -8,7 +8,7 @@ import { randomNumberService } from './services/randomNumber.ts'
  * @param stream Optional name of the random number stream being drawn from.
  * See RandomNumberService#generateRandomNumber.
  */
-export const random = (stream?: randomStream) => {
+export const random = (stream?: randomStreamName) => {
   return randomNumberService.generateRandomNumber(stream)
 }
 

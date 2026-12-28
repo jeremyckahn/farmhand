@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { random } from '../../common/utils.js'
 import { doesPlotContainCrop } from '../../utils/doesPlotContainCrop.js'
 import { CROW_CHANCE, MAX_CROWS } from '../../constants.js'
@@ -63,7 +64,7 @@ export const applyCrows = (state: farmhand.state): farmhand.state => {
   if (notificationMessages.length) {
     newDayNotifications.push({
       message: notificationMessages.join('\n\n'),
-      severity: 'error',
+      severity: notificationSeverity.ERROR,
     })
   }
 

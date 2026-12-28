@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { moneyTotal } from '../../utils/moneyTotal.js'
 import { EXPERIENCE_VALUES, PURCHASEABLE_COW_PENS } from '../../constants.js'
 import { COW_PEN_PURCHASED } from '../../templates.js'
@@ -23,7 +24,11 @@ export const purchaseCowPen = (
 
   const { cows, price } = cowPenData
 
-  state = showNotification(state, COW_PEN_PURCHASED('', cows), 'success')
+  state = showNotification(
+    state,
+    COW_PEN_PURCHASED('', cows),
+    notificationSeverity.SUCCESS
+  )
 
   const experienceEarned =
     cowPenId > 1

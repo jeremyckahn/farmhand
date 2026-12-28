@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { itemsMap } from '../../data/maps.js'
 import { wineService } from '../../services/wine.js'
 import { KEGS_READY_TO_SELL } from '../../templates.js'
@@ -44,7 +45,7 @@ export const processCellar = (state: farmhand.state) => {
   if (Object.keys(kegsReady).length) {
     newDayNotifications.push({
       message: KEGS_READY_TO_SELL('', kegsReady),
-      severity: 'success',
+      severity: notificationSeverity.SUCCESS,
     })
   }
 

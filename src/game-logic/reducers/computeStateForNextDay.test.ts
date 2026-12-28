@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { shapeOf, testCrop, testState } from '../../test-utils/index.js'
 import { generateCow } from '../../utils/generateCow.js'
 import { EXPERIENCE_VALUES, ONE_YEAR_LENGTH_DAYS } from '../../constants.js'
@@ -27,7 +28,9 @@ describe('computeStateForNextDay', () => {
           }),
         ],
       ],
-      todaysNotifications: [{ message: 'some message', severity: 'info' }],
+      todaysNotifications: [
+        { message: 'some message', severity: notificationSeverity.INFO },
+      ],
     })
   })
 

@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { clampNumber } from '../../utils/clampNumber.js'
 import {
   COW_FEED_ITEM_ID,
@@ -47,7 +48,7 @@ export const processFeedingCows = (state: farmhand.state): farmhand.state => {
   if (quantity <= cowInventoryLength && cowInventoryLength > 0) {
     newDayNotifications.push({
       message: OUT_OF_COW_FEED_NOTIFICATION,
-      severity: 'error',
+      severity: notificationSeverity.ERROR,
     })
   }
 

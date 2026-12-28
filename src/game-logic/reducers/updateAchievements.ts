@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import achievements from '../../data/achievements.js'
 import { ACHIEVEMENT_COMPLETED } from '../../templates.js'
 
@@ -32,7 +33,7 @@ export const updateAchievements = (
             name: achievement.name,
             rewardDescription: achievement.rewardDescription,
           }),
-          'success'
+          notificationSeverity.SUCCESS
         )
       }
 

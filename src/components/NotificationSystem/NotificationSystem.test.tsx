@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SnackbarProvider } from 'notistack'
 
+import { notificationSeverity } from '../../enums.js'
+
 import {
   NOTIFICATION_DURATION,
   NOTIFICATION_DURATION_DEFAULT,
@@ -43,7 +45,7 @@ test('calls enqueueSnackbar with a content-derived key when latestNotification i
   const enqueueSnackbar = vitest.fn()
   const latestNotification: farmhand.notification = {
     message: 'Test notification',
-    severity: 'info',
+    severity: notificationSeverity.INFO,
   }
 
   renderWithSnackbar(
@@ -79,11 +81,11 @@ test('re-enqueues notification when latestNotification changes to a different me
   const enqueueSnackbar = vitest.fn()
   const initialNotification: farmhand.notification = {
     message: 'First notification',
-    severity: 'info',
+    severity: notificationSeverity.INFO,
   }
   const newNotification: farmhand.notification = {
     message: 'Second notification',
-    severity: 'success',
+    severity: notificationSeverity.SUCCESS,
   }
 
   const { rerender } = renderWithSnackbar(
@@ -124,11 +126,11 @@ test('uses the same key for repeated notifications with identical message and se
   const enqueueSnackbar = vitest.fn()
   const firstNotification: farmhand.notification = {
     message: 'Progress saved!',
-    severity: 'info',
+    severity: notificationSeverity.INFO,
   }
   const secondNotification: farmhand.notification = {
     message: 'Progress saved!',
-    severity: 'info',
+    severity: notificationSeverity.INFO,
   }
 
   const { rerender } = renderWithSnackbar(
@@ -162,7 +164,7 @@ describe('NotificationAlert', () => {
   test('renders the message without an action button by default', () => {
     render(
       <NotificationAlert
-        notification={{ message: 'Hello', severity: 'info' }}
+        notification={{ message: 'Hello', severity: notificationSeverity.INFO }}
       />
     )
 
@@ -179,7 +181,7 @@ describe('NotificationAlert', () => {
           actionLabel: 'Reload',
           message: 'Update available',
           onClick,
-          severity: 'success',
+          severity: notificationSeverity.SUCCESS,
         }}
       />
     )

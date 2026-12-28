@@ -1,4 +1,4 @@
-import { cowTradeRejectionReason } from '../enums.js'
+import { cowTradeRejectionReason, notificationSeverity } from '../enums.js'
 import { EXPERIENCE_VALUES } from '../constants.js'
 import { COW_TRADED_NOTIFICATION } from '../templates.js'
 import {
@@ -109,7 +109,7 @@ export const handleCowTradeRequest = async (
           playerId,
           allowCustomPeerCowNames
         ),
-        'success'
+        notificationSeverity.SUCCESS
       )
 
       sendCowAccept({ ...cowToTradeAway, isUsingHuggingMachine: false }, peerId)
@@ -182,7 +182,11 @@ export const handleCowTradeRequestAccept = (
           `handleCowTradeRequestAccept: cow with ID ${cowIdOfferedForTrade} is no longer available`
         )
 
-        state = showNotification(state, UNKNOWN_COW_TRADE_FAILURE, 'error')
+        state = showNotification(
+          state,
+          UNKNOWN_COW_TRADE_FAILURE,
+          notificationSeverity.ERROR
+        )
 
         return {
           ...state,
@@ -221,7 +225,7 @@ export const handleCowTradeRequestAccept = (
           playerId,
           allowCustomPeerCowNames
         ),
-        'success'
+        notificationSeverity.SUCCESS
       )
 
       if (!didOriginallyOwnReceivedCow) {
