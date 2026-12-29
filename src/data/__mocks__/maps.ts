@@ -21,12 +21,7 @@ for (const recipeId of Object.keys(recipes)) {
   const recipe = (recipes as Record<string, farmhand.recipe>)[recipeId]
 
   // Only process objects that have recipe properties
-  if (
-    recipe &&
-    typeof recipe === 'object' &&
-    'recipeType' in recipe &&
-    recipe.id
-  ) {
+  if (recipe && typeof recipe === 'object' && recipe.recipeType && recipe.id) {
     recipeCategories[recipe.recipeType][recipe.id] = recipe
     recipesMap[recipe.id] = recipe
   }
