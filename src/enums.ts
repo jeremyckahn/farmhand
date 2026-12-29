@@ -1,12 +1,8 @@
-/**
+/*
  * NOTE: These string values are stored in players' save data and sent to
  * online peers, so changing one breaks existing saves.
  */
 
-/**
- * @property farmhand.module:enums.cropType
- * @enum
- */
 export enum cropType {
   ASPARAGUS = 'ASPARAGUS',
   BLUEBERRY = 'BLUEBERRY',
@@ -32,10 +28,6 @@ export enum cropType {
   WEED = 'WEED',
 }
 
-/**
- * @property farmhand.module:enums.recipeType
- * @enum
- */
 export enum recipeType {
   FERMENTATION = 'FERMENTATION',
   FORGE = 'FORGE',
@@ -45,10 +37,6 @@ export enum recipeType {
   WOOD_CHIPPER = 'WOOD_CHIPPER',
 }
 
-/**
- * @property farmhand.module:enums.fieldMode
- * @enum
- */
 export enum fieldMode {
   CHOP = 'CHOP',
   CLEANUP = 'CLEANUP',
@@ -64,10 +52,6 @@ export enum fieldMode {
   WATER = 'WATER',
 }
 
-/**
- * @property farmhand.module:enums.stageFocusType
- * @enum
- */
 export enum stageFocusType {
   NONE = 'NONE', // Used for testing
   HOME = 'HOME',
@@ -83,8 +67,6 @@ export enum stageFocusType {
 
 /**
  * Every stage a tree can be in. This is the parent set of cropLifeStage.
- * @property farmhand.module:enums.treeLifeStage
- * @enum
  */
 export enum treeLifeStage {
   SEED = 'SEED',
@@ -100,16 +82,11 @@ const { DEAD, ...cropLifeStage } = treeLifeStage
  * since only trees can ever reach it. This is a subset of treeLifeStage
  * rather than its own enum because members of separate enums can't be
  * compared or assigned to each other.
- * @property farmhand.module:enums.cropLifeStage
  */
 export { cropLifeStage }
 
 export type cropLifeStage = Exclude<treeLifeStage, treeLifeStage.DEAD>
 
-/**
- * @property farmhand.module:enums.itemType
- * @enum
- */
 export enum itemType {
   COW_FEED = 'COW_FEED',
   CRAFTED_ITEM = 'CRAFTED_ITEM',
@@ -130,38 +107,22 @@ export enum itemType {
   WOOD = 'WOOD',
 }
 
-/**
- * @property farmhand.module:enums.treeType
- * @enum
- */
 export enum treeType {
   APPLE = 'APPLE',
   BANANA = 'BANANA',
 }
 
-/**
- * @property farmhand.module:enums.fertilizerType
- * @enum
- */
 export enum fertilizerType {
   NONE = 'NONE',
   STANDARD = 'STANDARD',
   RAINBOW = 'RAINBOW',
 }
 
-/**
- * @property farmhand.module:enums.genders
- * @enum
- */
 export enum genders {
   FEMALE = 'FEMALE',
   MALE = 'MALE',
 }
 
-/**
- * @property farmhand.module:enums.cowColors
- * @enum
- */
 export enum cowColors {
   BLUE = 'BLUE',
   BROWN = 'BROWN',
@@ -177,10 +138,6 @@ const { RAINBOW, ...standardCowColors } = cowColors
 
 export { standardCowColors }
 
-/**
- * @property farmhand.module:enums.dialogView
- * @enum
- */
 export enum dialogView {
   NONE = 'NONE',
   ACCOUNTING = 'ACCOUNTING',
@@ -193,10 +150,6 @@ export enum dialogView {
   STATS = 'STATS',
 }
 
-/**
- * @property farmhand.module:enums.toolType
- * @enum
- */
 export enum toolType {
   AXE = 'AXE',
   PICKER_POLE = 'PICKER_POLE',
@@ -206,10 +159,6 @@ export enum toolType {
   WATERING_CAN = 'WATERING_CAN',
 }
 
-/**
- * @property farmhand.module:enums.toolLevel
- * @enum
- */
 export enum toolLevel {
   UNAVAILABLE = 'UNAVAILABLE',
   DEFAULT = 'DEFAULT',
@@ -219,10 +168,6 @@ export enum toolLevel {
   GOLD = 'GOLD',
 }
 
-/**
- * @property farmhand.module:enums.notificationSeverity
- * @enum
- */
 export enum notificationSeverity {
   INFO = 'info',
   SUCCESS = 'success',
@@ -230,28 +175,14 @@ export enum notificationSeverity {
   ERROR = 'error',
 }
 
-/**
- * @property farmhand.module:enums.cowTradeRejectionReason
- * @enum
- */
 export enum cowTradeRejectionReason {
   REQUESTED_COW_UNAVAILABLE = 'REQUESTED_COW_UNAVAILABLE',
 }
 
-/**
- * @property farmhand.module:enums.cropFamily
- * @readonly
- * @enum
- */
 export enum cropFamily {
   GRAPE = 'GRAPE',
 }
 
-/**
- * @property farmhand.module:enums.grapeVariety
- * @readonly
- * @enum
- */
 export enum grapeVariety {
   CHARDONNAY = 'CHARDONNAY',
   SAUVIGNON_BLANC = 'SAUVIGNON_BLANC',
@@ -265,10 +196,6 @@ export enum grapeVariety {
   NEBBIOLO = 'NEBBIOLO',
 }
 
-/**
- * @property farmhand.module:enums.season
- * @enum
- */
 export enum season {
   SPRING = 'SPRING',
   SUMMER = 'SUMMER',
@@ -280,8 +207,6 @@ export enum season {
  * Names of the random number streams that game logic draws from. A stream
  * name identifies where a value is drawn so that it can be forced with
  * RandomNumberService#queueRandomNumbers (e.g. in E2E tests).
- * @property farmhand.module:enums.randomStream
- * @enum
  */
 export enum randomStream {
   PRECIPITATION = 'precipitation',
@@ -302,10 +227,6 @@ export type valueAdjustmentStream = `valueAdjustment:${string}`
  */
 export type randomStreamName = randomStream | valueAdjustmentStream
 
-/**
- * @property farmhand.module:enums.kegSpoilageLabel
- * @enum
- */
 export enum kegSpoilageLabel {
   VERY_LOW = 'very low',
   LOW = 'low',
