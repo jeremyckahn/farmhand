@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { itemsMap } from '../../data/maps.js'
 import { isItemAFarmProduct } from '../../utils/isItemAFarmProduct.js'
 import { castToMoney } from '../../utils/castToMoney.js'
@@ -110,7 +111,7 @@ export const sellItem = (
   state = prependPendingPeerMessage(
     state,
     SOLD_ITEM_PEER_NOTIFICATION('', howMany, item),
-    'warning'
+    notificationSeverity.WARNING
   )
 
   return updateLearnedRecipes(state)

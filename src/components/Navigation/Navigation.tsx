@@ -205,7 +205,7 @@ const {
 
 // The labels here must be kept in sync with mappings in initInputHandlers in
 // Farmhand.js.
-const dialogTriggerTextMap = {
+const dialogTriggerTextMap: Partial<Record<dialogView, string>> = {
   [FARMERS_LOG]: "Open Farmer's Log (l)",
   [PRICE_EVENTS]: 'See Price Events (e)',
   [STATS]: 'View your stats (s)',

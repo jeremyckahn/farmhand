@@ -1,5 +1,5 @@
 import { itemsMap } from '../data/maps.js'
-import { randomStream } from '../enums.js'
+import { randomStreamName } from '../enums.js'
 
 import { chooseRandom } from './chooseRandom.js'
 import { chooseRandomIndex } from './chooseRandomIndex.js'
@@ -7,7 +7,7 @@ import { getFinalCropItemIdFromSeedItemId } from './getFinalCropItemIdFromSeedIt
 
 export const getRandomUnlockedCrop = (
   unlockedSeedItemIds: Array<string>,
-  stream?: randomStream
+  stream?: randomStreamName
 ): farmhand.item => {
   const seedItemId = chooseRandom(unlockedSeedItemIds, stream)
   const seedItem = itemsMap[seedItemId]

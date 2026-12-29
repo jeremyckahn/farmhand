@@ -1,4 +1,4 @@
-import { fertilizerType } from '../../enums.js'
+import { fertilizerType, notificationSeverity } from '../../enums.js'
 import { itemsMap } from '../../data/maps.js'
 import { getInventoryQuantityMap } from '../../utils/getInventoryQuantityMap.js'
 import {
@@ -86,15 +86,15 @@ export const applyPrecipitation = (state: farmhand.state): farmhand.state => {
             ? LIGHTNING_ROD_REPLANTED_MESSAGE
             : LIGHTNING_ROD_STRUCK_MESSAGE,
         severity: anyRodWasDestroyed
-          ? 'error'
+          ? notificationSeverity.ERROR
           : anyRodWasReplanted
-            ? 'success'
-            : 'info',
+            ? notificationSeverity.SUCCESS
+            : notificationSeverity.INFO,
       }
     } else if (fieldHasScarecrow(field)) {
       notification = {
         message: STORM_DESTROYS_SCARECROWS_MESSAGE,
-        severity: 'error',
+        severity: notificationSeverity.ERROR,
       }
 
       let { scarecrow: scarecrowsInInventory = 0 } = getInventoryQuantityMap(
@@ -122,13 +122,13 @@ export const applyPrecipitation = (state: farmhand.state): farmhand.state => {
     } else {
       notification = {
         message: STORM_MESSAGE,
-        severity: 'info',
+        severity: notificationSeverity.INFO,
       }
     }
   } else {
     notification = {
       message: RAIN_MESSAGE,
-      severity: 'info',
+      severity: notificationSeverity.INFO,
     }
   }
 

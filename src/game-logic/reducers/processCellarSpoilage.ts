@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { randomNumberService } from '../../common/services/randomNumber.js'
 import { itemsMap } from '../../data/maps.js'
 import { wineService } from '../../services/wine.js'
@@ -29,7 +30,7 @@ export const processCellarSpoilage = (
           ...state.newDayNotifications,
           {
             message: KEG_SPOILED_MESSAGE`${keg}`,
-            severity: 'error',
+            severity: notificationSeverity.ERROR,
           },
         ],
       }

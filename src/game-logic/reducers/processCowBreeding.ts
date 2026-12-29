@@ -1,6 +1,6 @@
 import { findCowById } from '../../utils/findCowById.js'
 import { generateOffspringCow } from '../../utils/generateOffspringCow.js'
-import { cowColors } from '../../enums.js'
+import { cowColors, notificationSeverity } from '../../enums.js'
 import {
   EXPERIENCE_VALUES,
   COW_GESTATION_PERIOD_DAYS,
@@ -79,7 +79,7 @@ export const processCowBreeding = (state: farmhand.state): farmhand.state => {
           ...newDayNotifications,
           {
             message: COW_BORN_MESSAGE('', cow1, cow2, offspringCow),
-            severity: 'success',
+            severity: notificationSeverity.SUCCESS,
           },
         ]
       : newDayNotifications,

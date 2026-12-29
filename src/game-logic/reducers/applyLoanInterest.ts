@@ -15,7 +15,7 @@ export const applyLoanInterest = (state: farmhand.state): farmhand.state => {
       ? [
           ...state.newDayNotifications,
           {
-            severity: 'warning' as notificationSeverity,
+            severity: notificationSeverity.WARNING,
             message: LOAN_BALANCE_NOTIFICATION('', newLoanBalance),
           },
         ]

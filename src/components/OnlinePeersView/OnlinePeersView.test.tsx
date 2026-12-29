@@ -2,7 +2,7 @@ import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 
-import { notificationSeverity } from '../../enums.js'
+import { notificationSeverity, cowColors, genders } from '../../enums.js'
 
 import { OnlinePeersView } from './OnlinePeersView.js'
 
@@ -65,13 +65,13 @@ test('displays cow offered for trade when present', () => {
   const cowOfferedForTrade: farmhand.cow = {
     id: 'test-cow',
     name: 'Test Cow',
-    color: 'BROWN',
+    color: cowColors.BROWN,
     colorsInBloodline: { BROWN: true },
     baseWeight: 1000,
     weightMultiplier: 1,
     daysOld: 30,
     happiness: 0.8,
-    gender: 'FEMALE',
+    gender: genders.FEMALE,
     daysSinceMilking: 0,
     daysSinceProducingFertilizer: 0,
     happinessBoostsToday: 0,
@@ -235,13 +235,13 @@ test('displays dividers between sections when content is present', () => {
   const cowOfferedForTrade: farmhand.cow = {
     id: 'test-cow',
     name: 'Test Cow',
-    color: 'BROWN',
+    color: cowColors.BROWN,
     colorsInBloodline: { BROWN: true },
     baseWeight: 1000,
     weightMultiplier: 1,
     daysOld: 30,
     happiness: 0.8,
-    gender: 'FEMALE',
+    gender: genders.FEMALE,
     daysSinceMilking: 0,
     daysSinceProducingFertilizer: 0,
     happinessBoostsToday: 0,

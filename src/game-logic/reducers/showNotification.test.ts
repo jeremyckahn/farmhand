@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { testState } from '../../test-utils/index.js'
 
 import { showNotification } from './showNotification.js'
@@ -19,7 +20,7 @@ describe('showNotification', () => {
     const { latestNotification, todaysNotifications } = showNotification(
       testState({ showNotifications: true, todaysNotifications: [] }),
       'foo',
-      'success',
+      notificationSeverity.SUCCESS,
       onClick,
       'Reload'
     )

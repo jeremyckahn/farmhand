@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { moneyTotal } from '../../utils/moneyTotal.js'
 import { nullArray } from '../../utils/nullArray.js'
 import { EXPERIENCE_VALUES, PURCHASABLE_FOREST_SIZES } from '../../constants.js'
@@ -36,7 +37,11 @@ export const purchaseForest = (
       ? FOREST_AVAILABLE_NOTIFICATION
       : FOREST_EXPANDED`${rows * columns}`
 
-  state = showNotification(state, notificationText, 'success')
+  state = showNotification(
+    state,
+    notificationText,
+    notificationSeverity.SUCCESS
+  )
 
   return {
     ...state,

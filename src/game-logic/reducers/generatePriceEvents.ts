@@ -6,7 +6,7 @@ import { getLevelEntitlements } from '../../utils/getLevelEntitlements.js'
 import { PRICE_EVENT_CHANCE } from '../../constants.js'
 import { PRICE_CRASH, PRICE_SURGE } from '../../templates.js'
 import { random } from '../../common/utils.js'
-import { randomStream } from '../../enums.js'
+import { randomStream, notificationSeverity } from '../../enums.js'
 
 import { createPriceEvent } from './createPriceEvent.js'
 
@@ -50,11 +50,11 @@ export const generatePriceEvents = (state: farmhand.state): farmhand.state => {
         priceEventType === TYPE_CRASH
           ? {
               message: PRICE_CRASH('', cropItem),
-              severity: 'warning',
+              severity: notificationSeverity.WARNING,
             }
           : {
               message: PRICE_SURGE('', cropItem),
-              severity: 'success',
+              severity: notificationSeverity.SUCCESS,
             }
       )
     }

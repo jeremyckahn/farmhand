@@ -9,7 +9,7 @@ https://material-ui.com/api/alert/
 export const showNotification = (
   state: farmhand.state,
   message: string,
-  severity: notificationSeverity = 'info',
+  severity: notificationSeverity = notificationSeverity.INFO,
   onClick: farmhand.notification['onClick'] = undefined,
   actionLabel: farmhand.notification['actionLabel'] = undefined
 ): farmhand.state => {

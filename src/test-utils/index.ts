@@ -6,6 +6,9 @@ import {
   toolLevel,
   toolType,
   itemType,
+  recipeType,
+  cowColors,
+  genders,
 } from '../enums.js'
 
 export const shapeOf = (object: any) =>
@@ -41,7 +44,7 @@ export const testShoveledPlot = (
 export const testItem = (item: any = {}): farmhand.item => ({
   id: '',
   name: '',
-  type: 'CRAFTED_ITEM' as itemType,
+  type: itemType.CRAFTED_ITEM as itemType,
   value: 0,
   description: '',
   doesPriceFluctuate: false,
@@ -64,8 +67,8 @@ export const testRecipe = (
     'sample-item-1': 1,
   },
   condition: () => true,
-  recipeType: 'KITCHEN',
-  type: 'CRAFTED_ITEM',
+  recipeType: recipeType.KITCHEN,
+  type: itemType.CRAFTED_ITEM,
   value: 100,
   ...overrides,
 })
@@ -84,7 +87,7 @@ export const testState = (
   completedAchievements: {},
   cowForSale: {
     baseWeight: 1000,
-    color: 'BROWN',
+    color: cowColors.BROWN,
     colorsInBloodline: {
       BLUE: false,
       BROWN: true,
@@ -98,7 +101,7 @@ export const testState = (
     daysOld: 1,
     daysSinceMilking: 0,
     daysSinceProducingFertilizer: 0,
-    gender: 'FEMALE',
+    gender: genders.FEMALE,
     happiness: 0.5,
     happinessBoostsToday: 0,
     id: 'test-cow',

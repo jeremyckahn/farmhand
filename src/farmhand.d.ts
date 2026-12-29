@@ -77,7 +77,7 @@ declare namespace farmhand {
   }
 
   interface grape extends cropVariety {
-    cropFamily: 'GRAPE'
+    cropFamily: import('./enums.js').cropFamily.GRAPE
     variety: import('./enums.js').grapeVariety
     wineId: string
   }
@@ -257,7 +257,10 @@ declare namespace farmhand {
     // Next level is never DEFAULT (the level chain only moves forward),
     // which is what lets getUpgradesAvailable index the per-level table with
     // it and know the result is a forgeable (non-default) entry.
-    nextLevel?: Exclude<import('./enums.js').toolLevel, 'DEFAULT'>
+    nextLevel?: Exclude<
+      import('./enums.js').toolLevel,
+      import('./enums.js').toolLevel.DEFAULT
+    >
     isMaxLevel?: boolean
     toolType?: import('./enums.js').toolType
     level?: import('./enums.js').toolLevel
@@ -283,7 +286,9 @@ declare namespace farmhand {
   type upgradesMetadata = Record<
     string,
     {
-      [key in import('./enums.js').toolLevel]?: key extends 'DEFAULT'
+      [
+        key in import('./enums.js').toolLevel
+      ]?: key extends import('./enums.js').toolLevel.DEFAULT
         ? upgradesMetadatum
         : forgeableUpgrade
     }

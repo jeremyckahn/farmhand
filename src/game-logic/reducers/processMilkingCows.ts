@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { doesInventorySpaceRemain } from '../../utils/doesInventorySpaceRemain.js'
 import { getCowMilkItem } from '../../utils/getCowMilkItem.js'
 import { getCowMilkRate } from '../../utils/getCowMilkRate.js'
@@ -32,7 +33,7 @@ export const processMilkingCows = (state: farmhand.state): farmhand.state => {
   if (Object.keys(milksProduced).length) {
     newDayNotifications.push({
       message: MILKS_PRODUCED('', milksProduced),
-      severity: 'success',
+      severity: notificationSeverity.SUCCESS,
     })
   }
 

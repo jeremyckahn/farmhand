@@ -1,6 +1,6 @@
 import { Page } from '@playwright/test'
 
-import { randomStream } from '../../src/enums.js'
+import { randomStreamName } from '../../src/enums.js'
 
 // window.farmhand is a real, supported debug hook (documented in
 // README.md's "Debugging" section) but its ambient type declaration lives
@@ -11,7 +11,7 @@ declare global {
   interface Window {
     farmhand?: {
       setState: (partialState: Record<string, unknown>) => void
-      queueRandomNumbers: (stream: randomStream, numbers: number[]) => void
+      queueRandomNumbers: (stream: randomStreamName, numbers: number[]) => void
     }
   }
 }
@@ -28,7 +28,7 @@ export const setFarmhandState = (
  */
 export const queueRandomNumbers = async (
   page: Page,
-  stream: randomStream,
+  stream: randomStreamName,
   numbers: number[]
 ) => {
   await page.waitForFunction(() => window.farmhand !== undefined)

@@ -96,7 +96,7 @@ const OnlinePeersView = ({
                 {
                   playerId: peerPlayerId,
                   message,
-                  severity = 'info',
+                  severity = notificationSeverity.INFO,
                 }: {
                   playerId: string
                   message: string

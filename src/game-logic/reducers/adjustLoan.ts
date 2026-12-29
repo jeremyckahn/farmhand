@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { moneyTotal } from '../../utils/moneyTotal.js'
 import { LOAN_INCREASED, LOAN_PAYOFF } from '../../templates.js'
 
@@ -17,13 +18,17 @@ export const adjustLoan = (
   const isLoanPayoff = loanBalance === 0 && adjustmentAmount < 0
 
   if (isLoanPayoff) {
-    state = showNotification(state, LOAN_PAYOFF(), 'success')
+    state = showNotification(state, LOAN_PAYOFF(), notificationSeverity.SUCCESS)
   } else {
     const isNewLoan = adjustmentAmount > 0
 
     if (isNewLoan) {
       state = {
-        ...showNotification(state, LOAN_INCREASED('', loanBalance), 'info'),
+        ...showNotification(
+          state,
+          LOAN_INCREASED('', loanBalance),
+          notificationSeverity.INFO
+        ),
         loansTakenOut: state.loansTakenOut + 1,
       }
     }

@@ -1,7 +1,7 @@
 import seedrandom from 'seedrandom'
 import globalWindow from 'global/window.js'
 
-import { randomStream } from '../../enums.js'
+import { randomStreamName } from '../../enums.js'
 
 export class RandomNumberService {
   seededRandom: (() => number) | null = null
@@ -12,7 +12,7 @@ export class RandomNumberService {
    * (e.g. rain tonight) without searching for a seed that happens to produce
    * it. Exposed via the window.farmhand debug hook.
    */
-  queuedNumbers: Map<randomStream, number[]> = new Map()
+  queuedNumbers: Map<randomStreamName, number[]> = new Map()
 
   constructor() {
     // The availability of window.location needs to be checked before accessing
@@ -36,7 +36,7 @@ export class RandomNumberService {
    * from, which lets queueRandomNumbers target it. Values that aren't queued
    * come from the same seeded (or Math.random) sequence regardless of stream.
    */
-  generateRandomNumber(stream?: randomStream): number {
+  generateRandomNumber(stream?: randomStreamName): number {
     if (stream !== undefined) {
       const queuedNumber = this.queuedNumbers.get(stream)?.shift()
 
@@ -53,7 +53,7 @@ export class RandomNumberService {
    * @param numbers Values to return from the stream, in order, before it
    * resumes producing random numbers.
    */
-  queueRandomNumbers(stream: randomStream, numbers: number[]) {
+  queueRandomNumbers(stream: randomStreamName, numbers: number[]) {
     this.queuedNumbers.set(stream, [
       ...(this.queuedNumbers.get(stream) ?? []),
       ...numbers,

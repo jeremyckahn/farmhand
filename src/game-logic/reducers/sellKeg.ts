@@ -1,3 +1,4 @@
+import { notificationSeverity } from '../../enums.js'
 import { itemsMap } from '../../data/maps.js'
 import { castToMoney } from '../../utils/castToMoney.js'
 import { getSalePriceMultiplier } from '../../utils/getSalePriceMultiplier.js'
@@ -73,7 +74,7 @@ export const sellKeg = (
   state = prependPendingPeerMessage(
     state,
     SOLD_FERMENTED_ITEM_PEER_NOTIFICATION`${item}`,
-    'warning'
+    notificationSeverity.WARNING
   )
 
   state = updateLearnedRecipes(state)
