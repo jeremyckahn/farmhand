@@ -16,41 +16,45 @@ const getUpgradesAvailableMock = getUpgradesAvailable as Mock
 
 vitest.mock('./getUpgradesAvailable.js')
 
-vitest.mock('../../data/maps.js', async importOriginal => ({
-  ...(await importOriginal()),
-  recipesMap: {
-    'kitchen-recipe-1': {
-      id: 'kitchen-recipe-1',
-      name: 'kitchen recipe 1',
-      recipeType: 'KITCHEN',
+vitest.mock('../../data/maps.js', async importOriginal => {
+  const { recipeType } = await import('../../enums.js')
+
+  return {
+    ...(await importOriginal()),
+    recipesMap: {
+      'kitchen-recipe-1': {
+        id: 'kitchen-recipe-1',
+        name: 'kitchen recipe 1',
+        recipeType: recipeType.KITCHEN,
+      },
+      'kitchen-recipe-2': {
+        id: 'kitchen-recipe-2',
+        name: 'kitchen recipe 2',
+        recipeType: recipeType.KITCHEN,
+      },
+      'kitchen-recipe-3': {
+        id: 'kitchen-recipe-3',
+        name: 'kitchen recipe 3',
+        recipeType: recipeType.KITCHEN,
+      },
+      'forge-recipe-1': {
+        id: 'forge-recipe-1',
+        name: 'forge recipe 1',
+        recipeType: recipeType.FORGE,
+      },
+      'forge-recipe-2': {
+        id: 'forge-recipe-2',
+        name: 'forge recipe 2',
+        recipeType: recipeType.FORGE,
+      },
+      'recycling-recipe-1': {
+        id: 'recycling-recipe-1',
+        name: 'recycling recipe 1',
+        recipeType: recipeType.RECYCLING,
+      },
     },
-    'kitchen-recipe-2': {
-      id: 'kitchen-recipe-2',
-      name: 'kitchen recipe 2',
-      recipeType: 'KITCHEN',
-    },
-    'kitchen-recipe-3': {
-      id: 'kitchen-recipe-3',
-      name: 'kitchen recipe 3',
-      recipeType: 'KITCHEN',
-    },
-    'forge-recipe-1': {
-      id: 'forge-recipe-1',
-      name: 'forge recipe 1',
-      recipeType: 'FORGE',
-    },
-    'forge-recipe-2': {
-      id: 'forge-recipe-2',
-      name: 'forge recipe 2',
-      recipeType: 'FORGE',
-    },
-    'recycling-recipe-1': {
-      id: 'recycling-recipe-1',
-      name: 'recycling recipe 1',
-      recipeType: 'RECYCLING',
-    },
-  },
-}))
+  }
+})
 
 vitest.mock('../Recipe', () => {
   return { default: () => <div data-testid="Recipe">Recipe</div> }

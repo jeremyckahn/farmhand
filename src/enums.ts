@@ -1,6 +1,9 @@
 /**
- * NOTE: These string values are stored in players' save data and sent to
- * online peers, so changing one breaks existing saves.
+ * NOTE: Members with explicit string values are stored in players' save data,
+ * sent to online peers, or otherwise used as strings, so changing one can break
+ * existing saves. Only omit the values for enums that are purely compared or
+ * used as lookup keys in memory. Omitting them makes the values numbers
+ * starting at 0, which is falsy.
  */
 
 /**
@@ -37,12 +40,12 @@ export enum cropType {
  * @enum
  */
 export enum recipeType {
-  FERMENTATION = 'FERMENTATION',
-  FORGE = 'FORGE',
-  KITCHEN = 'KITCHEN',
-  RECYCLING = 'RECYCLING',
-  WINE = 'WINE',
-  WOOD_CHIPPER = 'WOOD_CHIPPER',
+  FERMENTATION,
+  FORGE,
+  KITCHEN,
+  RECYCLING,
+  WINE,
+  WOOD_CHIPPER,
 }
 
 /**
@@ -135,8 +138,8 @@ export enum itemType {
  * @enum
  */
 export enum treeType {
-  APPLE = 'APPLE',
-  BANANA = 'BANANA',
+  APPLE,
+  BANANA,
 }
 
 /**
@@ -244,7 +247,7 @@ export enum cowTradeRejectionReason {
  * @enum
  */
 export enum cropFamily {
-  GRAPE = 'GRAPE',
+  GRAPE,
 }
 
 /**
@@ -270,10 +273,10 @@ export enum grapeVariety {
  * @enum
  */
 export enum season {
-  SPRING = 'SPRING',
-  SUMMER = 'SUMMER',
-  FALL = 'FALL',
-  WINTER = 'WINTER',
+  SPRING,
+  SUMMER,
+  FALL,
+  WINTER,
 }
 
 /**
